@@ -1,0 +1,40 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+use App\Http\Controllers\Admin\InvitationController;
+use App\Http\Controllers\Admin\PageController as AdminPageController;
+use App\Http\Controllers\Auth\AcceptInvitationController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\PublicPageController;
+
+Route::get('/admin/login', [LoginController::class, 'show'])->name('login');
+Route::post('/admin/login', [LoginController::class, 'store'])->name('login.store');
+Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::get('/forgot-password', [ForgotPasswordController::class, 'show'])->name('password.request');
+Route::post('/forgot-password', [ForgotPasswordController::class, 'send'])->name('password.email');
+Route::get('/reset-password/{token}', [ResetPasswordController::class, 'show'])->name('password.reset');
+Route::post('/reset-password', [ResetPasswordController::class, 'update'])->name('password.update');
+
+Route::get('/invite/{token}', [AcceptInvitationController::class, 'show'])->name('invite.accept.show');
+Route::post('/invite/{token}', [AcceptInvitationController::class, 'store'])->name('invite.accept.store');
+
+Route::prefix('admin')->middleware('auth')->group(function () {
+    Route::get('/', fn () => redirect()->route('admin.pages.index'))->name('admin.home');
+
+    Route::get('/pages', [AdminPageController::class, 'index'])->name('admin.pages.index');
+    Route::get('/pages/create', [AdminPageController::class, 'create'])->name('admin.pages.create');
+    Route::post('/pages', [AdminPageController::class, 'store'])->name('admin.pages.store');
+    Route::get('/pages/{page}', [AdminPageController::class, 'edit'])->name('admin.pages.edit');
+    Route::post('/pages/{page}/versions', [AdminPageController::class, 'storeVersion'])->name('admin.pages.versions.store');
+    Route::post('/pages/{page}/versions/current', [AdminPageController::class, 'setCurrentVersion'])->name('admin.pages.versions.setCurrent');
+
+    Route::get('/users/invite', [InvitationController::class, 'create'])->name('admin.users.invite');
+    Route::post('/users/invite', [InvitationController::class, 'store'])->name('admin.users.invite.store');
+});
+
+Route::get('/', [PublicPageController::class, 'show'])->name('public.page');
+Route::get('/{slug}', [PublicPageController::class, 'show'])->name('public.page.slug');
