@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # If you serve this app from a subdirectory (e.g. /demo), you may need:
+    # RewriteBase /demo/
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
