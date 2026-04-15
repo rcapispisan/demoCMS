@@ -21,7 +21,7 @@
         <hr>
         <div>
             @foreach ($navPages as $navPage)
-                <a href="{{ $navPage->slug === 'home' ? route('public.page') : route('public.page.slug', ['slug' => $navPage->slug]) }}">{{ $navPage->title }}</a>
+                <a href="{{ $navPage->slug === 'home' ? route('public.home') : route('public.page.slug', ['slug' => $navPage->slug]) }}">{{ $navPage->title }}</a>
             @endforeach
         </div>
         <hr>

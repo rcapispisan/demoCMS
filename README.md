@@ -16,6 +16,11 @@ This is a small CMS-style Laravel app:
 - Every save creates a **new version** (no edit/delete), and you can “undo” by switching the current version
 - Page visibility: `hide_in_navigation` hides the page from the nav (page still accessible by URL)
 
+### Public URLs
+
+- `/` shows a simple “Under Construction” landing page
+- `/home` renders the CMS page with slug `home` (your seeded starter page)
+
 ### Admin URLs
 
 - Login: `/admin/login`
