@@ -1,114 +1,82 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Under Construction</title>
+<x-public-layout title="Under Construction" :navPages="$navPages">
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: Arial, sans-serif;
-            background: #f7f7f7;
-            color: #222;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-        }
-
-        .card {
-            max-width: 700px;
-            width: 100%;
+        .coming-card {
+            max-width: 760px;
+            margin: 0 auto;
             background: #ffffff;
-            border: 1px solid #e5e5e5;
-            border-radius: 12px;
-            padding: 48px 32px;
+            border: 1px solid #e6e8ef;
+            border-radius: 14px;
+            padding: 44px 28px;
             text-align: center;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
         }
 
-        .small {
-            font-size: 13px;
-            letter-spacing: 2px;
+        .coming-small {
+            font-size: 12px;
+            letter-spacing: 0.22em;
             text-transform: uppercase;
-            color: #777;
-            margin-bottom: 14px;
+            color: #64748b;
+            margin: 0 0 14px;
         }
 
-        h1 {
-            margin: 0 0 16px;
-            font-size: 36px;
-            line-height: 1.2;
+        .coming-h1 {
+            margin: 0 0 14px;
+            font-size: 34px;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
         }
 
-        p {
+        .coming-p {
             margin: 0 auto 14px;
-            max-width: 560px;
-            font-size: 17px;
-            line-height: 1.7;
-            color: #555;
+            max-width: 620px;
+            font-size: 16px;
+            line-height: 1.75;
+            color: #475569;
         }
 
-        .footer {
-            margin-top: 28px;
-            font-size: 14px;
-            color: #888;
-        }
-
-        .login-link {
+        .coming-login {
             display: inline-block;
-            margin-top: 26px;
+            margin-top: 18px;
             text-decoration: none;
-            color: #111;
-            border: 1px solid #ccc;
-            padding: 12px 20px;
-            border-radius: 8px;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            padding: 12px 18px;
+            border-radius: 10px;
             transition: 0.2s ease;
+            background: #fff;
         }
 
-        .login-link:hover {
-            background: #111;
+        .coming-login:hover {
+            background: #0f172a;
             color: #fff;
-            border-color: #111;
+            border-color: #0f172a;
+        }
+
+        .coming-footnote {
+            margin-top: 18px;
+            font-size: 13px;
+            color: #94a3b8;
         }
 
         @media (max-width: 600px) {
-            .card {
-                padding: 36px 22px;
-            }
-
-            h1 {
-                font-size: 28px;
-            }
-
-            p {
-                font-size: 16px;
-            }
+            .coming-card { padding: 34px 20px; }
+            .coming-h1 { font-size: 28px; }
         }
     </style>
-</head>
-<body>
-    <div class="card">
-        <div class="small">Coming Soon</div>
-        <h1>Fajardo Law Offices Portal</h1>
-        <p>
+
+    <div class="coming-card">
+        <p class="coming-small">Coming Soon</p>
+        <h1 class="coming-h1">Fajardo Law Offices Portal</h1>
+        <p class="coming-p">
             Our online portal is currently under construction as we work to improve
             the experience for our clients and team.
         </p>
-        <p>
+        <p class="coming-p">
             Please check back soon. Thank you for your patience and understanding.
         </p>
 
-        <a href="{{ route('login') }}" class="login-link">Staff Login</a>
+        <a href="{{ route('login') }}" class="coming-login">Staff Login</a>
 
-        <div class="footer">
-            &copy; 2026 Fajardo Law Offices. All rights reserved.
-        </div>
+        <div class="coming-footnote">&copy; 2026 Fajardo Law Offices. All rights reserved.</div>
     </div>
-</body>
-</html>
+</x-public-layout>
