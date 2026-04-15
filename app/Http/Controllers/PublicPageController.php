@@ -7,6 +7,11 @@ use Illuminate\Http\Request;
 
 class PublicPageController extends Controller
 {
+    public function home(Request $request)
+    {
+        return $this->show($request, 'home');
+    }
+
     public function show(Request $request, ?string $slug = null)
     {
         $slug = $slug ?: 'home';

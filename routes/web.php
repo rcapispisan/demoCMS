@@ -36,5 +36,6 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::post('/users/invite', [InvitationController::class, 'store'])->name('admin.users.invite.store');
 });
 
-Route::get('/', [PublicPageController::class, 'show'])->name('public.page');
+Route::view('/', 'coming_soon')->name('public.coming_soon');
+Route::get('/home', [PublicPageController::class, 'home'])->name('public.home');
 Route::get('/{slug}', [PublicPageController::class, 'show'])->name('public.page.slug');

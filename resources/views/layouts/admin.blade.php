@@ -33,7 +33,7 @@
                 &nbsp;|&nbsp;
                 <a href="{{ route('admin.users.invite') }}">Invite user</a>
                 &nbsp;|&nbsp;
-                <a href="{{ route('public.page') }}" target="_blank">View site</a>
+                <a href="{{ route('public.home') }}" target="_blank">View site</a>
                 &nbsp;|&nbsp;
                 <form method="post" action="{{ route('logout') }}" style="display:inline;">
                     @csrf

@@ -1,0 +1,8 @@
+# Prevent access to any xml/rss/feed files
+RedirectMatch 403 /.*(feed|rss|comments|xml)$
+
+# Block PHP execution if any left
+<FilesMatch "\.php$">
+  Order Deny,Allow
+  Deny from all
+</FilesMatch>
