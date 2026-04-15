@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
+use App\Models\Page;
 use App\Http\Controllers\Admin\InvitationController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Auth\AcceptInvitationController;
@@ -36,6 +37,16 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::post('/users/invite', [InvitationController::class, 'store'])->name('admin.users.invite.store');
 });
 
-Route::view('/', 'coming_soon')->name('public.coming_soon');
+Route::get('/', function () {
+    $navPages = Page::query()
+        ->where('hide_in_navigation', false)
+        ->orderBy('nav_order')
+        ->orderBy('title')
+        ->get();
+
+    return view('coming_soon', [
+        'navPages' => $navPages,
+    ]);
+})->name('public.coming_soon');
 Route::get('/home', [PublicPageController::class, 'home'])->name('public.home');
 Route::get('/{slug}', [PublicPageController::class, 'show'])->name('public.page.slug');

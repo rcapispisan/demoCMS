@@ -21,6 +21,13 @@ This is a small CMS-style Laravel app:
 - `/` shows a simple “Under Construction” landing page
 - `/home` renders the CMS page with slug `home` (your seeded starter page)
 
+### Favicons / tab icon
+
+Replace these files in `public/`:
+
+- `favicon.ico`
+- `apple-touch-icon.png`
+
 ### Admin URLs
 
 - Login: `/admin/login`
