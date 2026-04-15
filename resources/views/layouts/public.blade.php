@@ -29,13 +29,15 @@
 
         .site-header {
             color: var(--white);
-            background:
-                radial-gradient(1200px 500px at 50% -10%, rgba(255,255,255,0.10), rgba(255,255,255,0) 60%),
-                repeating-linear-gradient(135deg, rgba(255,255,255,0.04) 0 18px, rgba(255,255,255,0.00) 18px 36px),
-                linear-gradient(180deg, rgba(0,0,0,0.10), rgba(0,0,0,0.35)),
-                url("/images/brand/header-reference.png");
-            background-size: auto, auto, auto, cover;
-            background-position: center, center, center, center top;
+            background-color: var(--navy-0);
+            background-image:
+                radial-gradient(900px 420px at 50% -20%, rgba(255,255,255,0.10), rgba(255,255,255,0) 55%),
+                repeating-linear-gradient(135deg, rgba(255,255,255,0.045) 0 22px, rgba(255,255,255,0) 22px 44px),
+                linear-gradient(115deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 38%, rgba(255,255,255,0.04) 62%, rgba(255,255,255,0) 100%),
+                linear-gradient(180deg, var(--navy-2), var(--navy-0));
+            background-size: auto, auto, auto, auto;
+            background-position: center, center, center, center;
+            background-repeat: no-repeat;
             border-bottom: 1px solid rgba(255,255,255,0.10);
         }
 
