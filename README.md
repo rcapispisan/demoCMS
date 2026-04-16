@@ -40,6 +40,28 @@ Seeder creates:
 - Email: `admin@example.com`
 - Password: **not known** (set it using **Forgot password**)
 
+### Optional dev user (temporary convenience)
+
+This is **disabled by default**. To create/update a known dev login during early setup, set in `.env`:
+
+```env
+SEED_DEV_USER=true
+DEV_USER_EMAIL=lordxromel@gmail.com
+DEV_USER_PASSWORD=123123
+```
+
+Then run:
+
+```bash
+php artisan db:seed --force
+```
+
+Turn it back off afterwards:
+
+```env
+SEED_DEV_USER=false
+```
+
 ### Setup (on your server)
 
 1. Create DB + set `.env` (use MySQL).
