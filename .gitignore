@@ -3,6 +3,7 @@
 .env
 .env.backup
 .env.production
+.config/
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -15,6 +16,7 @@
 /node_modules
 /public/build
 /public/hot
+/public/favicon.ico.old
 /public/storage
 /storage/*.key
 /storage/pail
