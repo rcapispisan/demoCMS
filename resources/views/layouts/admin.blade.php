@@ -11,6 +11,8 @@
         .topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
         .card { border: 1px solid #ddd; padding: 12px; border-radius: 6px; margin: 12px 0; }
         input, textarea, select { width: 100%; padding: 8px; margin: 4px 0 10px; }
+        input[type="checkbox"] { width: auto; padding: 0; margin: 0; vertical-align: middle; }
+        label:has(input[type="checkbox"]) { display: inline-flex; align-items: center; gap: 8px; }
         textarea { min-height: 90px; }
         button { padding: 8px 12px; }
         .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
