@@ -2,5 +2,5 @@
     $text = (string) (($block->data['text'] ?? '') ?: '');
 @endphp
 
-<div>{!! nl2br(e($text)) !!}</div>
+<div class="block-paragraph">{!! nl2br(e($text)) !!}</div>
 

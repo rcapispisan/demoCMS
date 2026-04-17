@@ -107,6 +107,9 @@
         .contact-list { margin: 12px 0 0; padding-left: 18px; color: rgba(255,255,255,0.88); }
         .contact-list li { margin: 8px 0; }
 
+        .blocks { display: flex; flex-direction: column; gap: 18px; }
+        .blocks img { max-width: 100%; height: auto; }
+
         .carousel { position: relative; overflow: hidden; border: 1px solid #ddd; border-radius: 10px; background: #fff; }
         .carousel-track { display: flex; transition: transform 400ms ease; }
         .carousel-slide { min-width: 100%; }

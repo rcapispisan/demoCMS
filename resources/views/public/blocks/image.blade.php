@@ -4,7 +4,7 @@
     $href = (string) (($block->data['href'] ?? '') ?: '');
 @endphp
 
-<div style="margin: 12px 0;">
+<div class="block-image">
     @if ($href)
         <a href="{{ $href }}">
             <img src="{{ $src }}" alt="{{ $alt }}">

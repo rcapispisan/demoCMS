@@ -4,7 +4,7 @@
     $intervalMs = (int) (($block->data['interval_ms'] ?? 3500) ?: 3500);
 @endphp
 
-<div style="margin: 16px 0;">
+<div class="block-carousel">
     <div class="carousel" data-carousel data-interval-ms="{{ $intervalMs }}">
         <div class="carousel-track" data-carousel-track>
             @foreach ($images as $img)

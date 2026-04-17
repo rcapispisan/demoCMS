@@ -13,7 +13,7 @@
     @endphp
 
     {!! $parts[0] !!}
-    <div>
+    <div class="blocks">
         @foreach ($version->blocks as $block)
             @include('public.blocks.' . $block->type, ['block' => $block])
         @endforeach
