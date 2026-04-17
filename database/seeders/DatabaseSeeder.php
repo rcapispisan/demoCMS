@@ -20,6 +20,19 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (config('fajardo.seed_dev_user')) {
+            $email = strtolower((string) config('fajardo.dev_user_email'));
+            $password = (string) config('fajardo.dev_user_password');
+
+            User::query()->updateOrCreate(
+                ['email' => $email],
+                [
+                    'name' => 'Dev',
+                    'password' => $password,
+                ]
+            );
+        }
+
         // Default admin user: use "Forgot password" to set the real password.
         $admin = User::query()->firstOrCreate(
             ['email' => 'admin@example.com'],
