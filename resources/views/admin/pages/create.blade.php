@@ -44,7 +44,7 @@
 
             <div id="lawyers-team-block" style="margin-top:14px; border:1px solid #e5e5e5; border-radius:6px; padding:12px; background:#fafafa; display: {{ $tplOld === 'lawyers' ? 'block' : 'none' }};">
                 <strong>Team members</strong>
-                <p class="muted" style="margin:4px 0 10px;">Add a row per person. Photo is optional. Text can include line breaks (they become line breaks on the site, like a paragraph with soft breaks).</p>
+                <p class="muted" style="margin:4px 0 10px;">Add a row per person. Photo is optional. Bio is <strong>HTML</strong> on the site (use <code>&lt;p&gt;</code>, lists, etc.). Visitors see <em>Click to view</em> then a popout with Close.</p>
                 <div id="team-rows">
                     @if ($tplOld === 'lawyers')
                         @if (count($oldTeamKeys) > 0)
@@ -58,7 +58,7 @@
                                     <label>Photo</label>
                                     <input type="file" name="team_rows[{{ $tk }}][photo]" accept="image/*,.svg">
                                     <label>Info text</label>
-                                    <textarea name="team_rows[{{ $tk }}][body_text]" rows="4" maxlength="8000" placeholder="Name, title, bio…">{{ old('team_rows.'.$tk.'.body_text') }}</textarea>
+                                    <textarea name="team_rows[{{ $tk }}][body_text]" rows="6" maxlength="8000" placeholder="HTML bio">{{ old('team_rows.'.$tk.'.body_text') }}</textarea>
                                 </div>
                             @endforeach
                         @else
@@ -70,7 +70,7 @@
                                 <label>Photo</label>
                                 <input type="file" name="team_rows[0][photo]" accept="image/*,.svg">
                                 <label>Info text</label>
-                                <textarea name="team_rows[0][body_text]" rows="4" maxlength="8000" placeholder="Name, title, bio…"></textarea>
+                                <textarea name="team_rows[0][body_text]" rows="6" maxlength="8000" placeholder="HTML bio"></textarea>
                             </div>
                         @endif
                     @endif
@@ -136,7 +136,7 @@
                         <label>Photo</label>
                         <input type="file" name="team_rows[${i}][photo]" accept="image/*,.svg">
                         <label>Info text</label>
-                        <textarea name="team_rows[${i}][body_text]" rows="4" maxlength="8000" placeholder="Name, title, bio…"></textarea>`;
+                        <textarea name="team_rows[${i}][body_text]" rows="6" maxlength="8000" placeholder="HTML bio"></textarea>`;
                 wrap.appendChild(el);
             };
 

@@ -1,24 +1,47 @@
 @php
-    /** @var \Illuminate\Support\Collection<int, \App\Models\PageTeamMember> $teamMembers */
+    /** @var \Illuminate\Support\Collection<int, \App\Models\PageTeamMember|\App\Models\SiteLawyer> $teamMembers */
 @endphp
 @if ($teamMembers->isNotEmpty())
-    <section class="lawyers-team" aria-label="Team">
+    <section class="lawyers-team" aria-label="Team" data-lawyers-team>
         <div class="lawyers-team__grid">
             @foreach ($teamMembers as $member)
                 @php
                     $photoUrl = $member->photoPublicUrl();
-                    $info = trim((string) ($member->body_text ?? ''));
+                    $raw = trim((string) ($member->body_text ?? ''));
+                    $hasDetail = $raw !== '';
+                    if ($hasDetail && ! preg_match('/<[a-z][^>]*>/i', $raw)) {
+                        $html = nl2br(e($raw));
+                    } else {
+                        $html = $raw;
+                    }
+                    $dialogId = 'lawyer-dialog-'.$member->getTable().'-'.$member->getKey();
                 @endphp
-                <article class="lawyer-card" tabindex="0">
+                <article class="lawyer-card">
                     <div class="lawyer-card__cell">
-                        @if ($photoUrl)
-                            <img class="lawyer-card__img" src="{{ $photoUrl }}" alt="" width="160" height="160" loading="lazy">
+                        @if ($hasDetail)
+                            <button type="button" class="lawyer-card__trigger" aria-haspopup="dialog" aria-controls="{{ $dialogId }}" aria-label="Open profile details">
+                                @if ($photoUrl)
+                                    <img class="lawyer-card__img" src="{{ $photoUrl }}" alt="" width="160" height="160" loading="lazy">
+                                @else
+                                    <div class="lawyer-card__img lawyer-card__img--placeholder" aria-hidden="true"></div>
+                                @endif
+                                <span class="lawyer-card__hint">Click to view</span>
+                            </button>
+                            <dialog id="{{ $dialogId }}" class="lawyer-dialog" aria-modal="true">
+                                <div class="lawyer-dialog__chrome">
+                                    <button type="button" class="lawyer-dialog__close" aria-label="Close">&times;</button>
+                                    <div class="lawyer-dialog__body blocks">
+                                        {!! $html !!}
+                                    </div>
+                                </div>
+                            </dialog>
                         @else
-                            <div class="lawyer-card__img lawyer-card__img--placeholder" aria-hidden="true"></div>
-                        @endif
-                        @if ($info !== '')
-                            <div class="lawyer-card__popover" role="tooltip">
-                                <div class="lawyer-card__popover-inner">{!! nl2br(e($info)) !!}</div>
+                            <div class="lawyer-card__static" aria-hidden="false">
+                                @if ($photoUrl)
+                                    <img class="lawyer-card__img" src="{{ $photoUrl }}" alt="" width="160" height="160" loading="lazy">
+                                @else
+                                    <div class="lawyer-card__img lawyer-card__img--placeholder" aria-hidden="true"></div>
+                                @endif
                             </div>
                         @endif
                     </div>
@@ -26,4 +49,31 @@
             @endforeach
         </div>
     </section>
+    <script>
+        (function () {
+            document.querySelectorAll('[data-lawyers-team]').forEach(function (root) {
+                root.querySelectorAll('.lawyer-card__trigger').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        var id = btn.getAttribute('aria-controls');
+                        var d = id && document.getElementById(id);
+                        if (d && typeof d.showModal === 'function') {
+                            d.showModal();
+                        }
+                    });
+                });
+                root.querySelectorAll('.lawyer-dialog').forEach(function (dialog) {
+                    dialog.querySelectorAll('.lawyer-dialog__close').forEach(function (c) {
+                        c.addEventListener('click', function () {
+                            dialog.close();
+                        });
+                    });
+                    dialog.addEventListener('click', function (ev) {
+                        if (ev.target === dialog) {
+                            dialog.close();
+                        }
+                    });
+                });
+            });
+        })();
+    </script>
 @endif

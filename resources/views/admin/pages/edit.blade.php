@@ -47,7 +47,7 @@
     @if ($page->isLawyersTemplate())
         <div class="card">
             <h2>Team listing</h2>
-            <p class="muted" style="margin-top:4px;">Saved separately from page versions. Line breaks in text appear on the public site. Visitors see this text when they hover the photo (desktop) or focus/tap the card (touch).</p>
+            <p class="muted" style="margin-top:4px;">Saved separately from page versions. Bio is <strong>HTML</strong> on the site; visitors see <em>Click to view</em> on hover, then a popout with Close.</p>
             @error('team')
                 <p style="color:#b91c1c;">{{ $message }}</p>
             @enderror
@@ -67,7 +67,7 @@
                                     <label>Replace photo</label>
                                     <input type="file" name="members[{{ $index }}][photo]" accept="image/*,.svg">
                                     <label>Info text</label>
-                                    <textarea name="members[{{ $index }}][body_text]" rows="4" maxlength="8000">{{ old('members.'.$index.'.body_text', $m->body_text) }}</textarea>
+                                    <textarea name="members[{{ $index }}][body_text]" rows="6" maxlength="8000">{{ old('members.'.$index.'.body_text', $m->body_text) }}</textarea>
                                     <label style="margin-top:8px; display:block;">
                                         <input type="checkbox" name="members[{{ $index }}][remove]" value="1"> Remove this person
                                     </label>
@@ -528,7 +528,7 @@
                                 <label>Photo</label>
                                 <input type="file" name="members[${i}][photo]" accept="image/*,.svg">
                                 <label>Info text</label>
-                                <textarea name="members[${i}][body_text]" rows="4" maxlength="8000" placeholder="Name, title, bio…"></textarea>
+                                <textarea name="members[${i}][body_text]" rows="6" maxlength="8000" placeholder="HTML bio, e.g. &lt;p&gt;…&lt;/p&gt;"></textarea>
                                 <label style="margin-top:8px; display:block;">
                                     <input type="checkbox" name="members[${i}][remove]" value="1"> Remove this person
                                 </label>

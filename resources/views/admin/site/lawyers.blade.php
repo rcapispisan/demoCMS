@@ -31,7 +31,7 @@
                 <p class="muted" style="margin:6px 0 16px;">Example: pick <strong>lawyers-team</strong> here if that is the page you use in navigation.</p>
 
                 <strong>People</strong>
-                <p class="muted" style="margin:4px 0 10px;">Line breaks in text show on the public site. Hover (or tap/focus) the photo to read the info.</p>
+                <p class="muted" style="margin:4px 0 10px;">Bio is <strong>HTML</strong> on the public site (e.g. <code>&lt;p&gt;</code>, <code>&lt;ul&gt;</code>, <code>&lt;strong&gt;</code>). Visitors see <em>Click to view</em> on hover, then a full popout with <strong>Close</strong> (only trusted editors should paste HTML).</p>
 
                 <div id="site-lawyer-rows">
                     @foreach ($members as $index => $m)
@@ -47,7 +47,7 @@
                                     <label>Replace photo</label>
                                     <input type="file" name="members[{{ $index }}][photo]" accept="image/*,.svg">
                                     <label>Info text</label>
-                                    <textarea name="members[{{ $index }}][body_text]" rows="4" maxlength="8000">{{ old('members.'.$index.'.body_text', $m->body_text) }}</textarea>
+                                    <textarea name="members[{{ $index }}][body_text]" rows="6" maxlength="8000" placeholder="&lt;p&gt;…&lt;/p&gt;">{{ old('members.'.$index.'.body_text', $m->body_text) }}</textarea>
                                     <label style="margin-top:8px; display:block;">
                                         <input type="checkbox" name="members[{{ $index }}][remove]" value="1"> Remove this person
                                     </label>
@@ -79,7 +79,7 @@
                                     <label>Photo</label>
                                     <input type="file" name="members[${i}][photo]" accept="image/*,.svg">
                                     <label>Info text</label>
-                                    <textarea name="members[${i}][body_text]" rows="4" maxlength="8000" placeholder="Name, title, bio…"></textarea>
+                                    <textarea name="members[${i}][body_text]" rows="6" maxlength="8000" placeholder="HTML bio, e.g. &lt;p&gt;…&lt;/p&gt;"></textarea>
                                     <label style="margin-top:8px; display:block;">
                                         <input type="checkbox" name="members[${i}][remove]" value="1"> Remove this person
                                     </label>
