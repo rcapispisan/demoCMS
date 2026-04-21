@@ -43,10 +43,11 @@
             --header-stripe-angle-2: -52deg;
             --header-stripe-angle-3: -64deg;
             --header-stripe-angle-4: -55deg;
-            --header-stripe-dur-1: 6s;
-            --header-stripe-dur-2: 7.8s;
-            --header-stripe-dur-3: 9.3s;
-            --header-stripe-dur-4: 11.1s;
+            /* 80% slower than prior pass (durations × 1.8) */
+            --header-stripe-dur-1: 10.8s;
+            --header-stripe-dur-2: 14.04s;
+            --header-stripe-dur-3: 16.74s;
+            --header-stripe-dur-4: 19.98s;
             /* Horizontal slide distance (was 22%; −30% ≈ 15.4%) */
             --header-stripe-slide: 15.4%;
 
