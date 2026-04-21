@@ -169,25 +169,27 @@
             color: #ffffff;
             font-weight: 800;
             letter-spacing: 2px;
-            text-transform: uppercase;
+            text-transform: none;
             font-size: 34px;
             line-height: 1.05;
             text-shadow:
-                0 1px 0 rgba(255, 255, 255, 0.10),
-                0 2px 0 rgba(255, 255, 255, 0.06),
-                0 6px 14px rgba(0, 0, 0, 0.35),
-                0 10px 18px rgba(0, 0, 0, 0.18);
+                1px 1px 0 #d9d9d9,
+                2px 2px 0 #c8c8c8,
+                3px 3px 0 #b5b5b5,
+                4px 4px 0 #9d9d9d,
+                5px 5px 0 #7d7d7d,
+                6px 6px 10px rgba(0, 0, 0, 0.30);
         }
         .brand__sub {
-            color: rgba(255, 255, 255, 0.92);
+            color: #ffffff;
             letter-spacing: 6px;
-            text-transform: uppercase;
+            text-transform: none;
             margin-top: 10px;
             font-size: 11px;
-            font-weight: 650;
             text-shadow:
-                0 1px 0 rgba(255, 255, 255, 0.08),
-                0 4px 10px rgba(0, 0, 0, 0.28);
+                1px 1px 0 #cfcfcf,
+                2px 2px 0 #a8a8a8,
+                3px 3px 6px rgba(0, 0, 0, 0.25);
         }
         .primary-nav {
             margin-top: 22px;
