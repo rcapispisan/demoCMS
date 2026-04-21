@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Page;
+use App\Models\SiteLawyer;
 use App\Models\SiteSetting;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class SiteLayoutController extends Controller
 {
@@ -118,5 +120,135 @@ class SiteLayoutController extends Controller
         ])->save();
 
         return redirect()->route('admin.site.footer')->with('status', 'Footer settings saved.');
+    }
+
+    public function editLawyers()
+    {
+        return view('admin.site.lawyers', [
+            'settings' => SiteSetting::current(),
+            'members' => Schema::hasTable('site_lawyers')
+                ? SiteLawyer::query()->orderBy('sort_order')->get()
+                : collect(),
+            'pageChoices' => Page::query()->orderBy('title')->get(['id', 'slug', 'title']),
+            'lawyersTableReady' => Schema::hasTable('site_lawyers'),
+            'lawyersSlugColumnReady' => Schema::hasColumn('site_settings', 'lawyers_page_slug'),
+        ]);
+    }
+
+    public function updateLawyers(Request $request)
+    {
+        if (! Schema::hasTable('site_lawyers')) {
+            return redirect()->back()
+                ->withErrors(['schema' => 'Run php artisan migrate --force to enable Our lawyers.']);
+        }
+
+        if (! Schema::hasColumn('site_settings', 'lawyers_page_slug')) {
+            return redirect()->back()
+                ->withErrors(['schema' => 'Run php artisan migrate --force (missing lawyers_page_slug on site_settings).']);
+        }
+
+        if (! $request->has('members')) {
+            return redirect()->route('admin.site.lawyers')
+                ->withErrors(['lawyers' => 'No team rows were submitted. Use "Add person" and try again.']);
+        }
+
+        $data = $request->validate([
+            'lawyers_page_slug' => ['nullable', 'string', 'max:255', Rule::exists('pages', 'slug')],
+            'members' => ['required', 'array'],
+            'members.*.id' => ['nullable', 'integer', Rule::exists('site_lawyers', 'id')],
+            'members.*.body_text' => ['nullable', 'string', 'max:8000'],
+            'members.*.photo' => ['nullable', 'file', 'max:12288', 'mimes:jpg,jpeg,png,gif,webp,svg'],
+        ]);
+
+        $members = $data['members'];
+
+        if ($members === []) {
+            return redirect()->route('admin.site.lawyers')
+                ->withErrors(['lawyers' => 'Add at least one person row before saving (use "Add person").']);
+        }
+
+        $emptyToNull = static function (?string $v): ?string {
+            $v = $v === null ? '' : trim($v);
+
+            return $v === '' ? null : $v;
+        };
+
+        DB::transaction(function () use ($request, $members, $emptyToNull, $data): void {
+            $settings = SiteSetting::current();
+            $settings->lawyers_page_slug = $emptyToNull($data['lawyers_page_slug'] ?? null);
+            $settings->save();
+
+            $keptIds = [];
+            $sort = 0;
+
+            foreach ($members as $index => $row) {
+                $remove = $request->boolean('members.'.$index.'.remove');
+                $id = $row['id'] ?? null;
+                $text = trim((string) ($row['body_text'] ?? ''));
+                $file = $request->file('members.'.$index.'.photo');
+
+                if ($remove && $id) {
+                    $member = SiteLawyer::query()->whereKey($id)->first();
+                    if ($member) {
+                        $member->delete();
+                    }
+
+                    continue;
+                }
+
+                if ($remove) {
+                    continue;
+                }
+
+                if ($id) {
+                    $member = SiteLawyer::query()->whereKey($id)->firstOrFail();
+                    $member->sort_order = $sort++;
+                    $member->body_text = $text === '' ? null : $text;
+                    if ($file) {
+                        $member->deletePhotoIfPresent();
+                        $member->photo_path = $this->storeSiteLawyerPhoto($file);
+                    }
+                    $member->save();
+                    $keptIds[] = (int) $member->id;
+
+                    continue;
+                }
+
+                if ($text === '' && ! $file) {
+                    continue;
+                }
+
+                $path = $file ? $this->storeSiteLawyerPhoto($file) : null;
+                $created = SiteLawyer::query()->create([
+                    'sort_order' => $sort++,
+                    'photo_path' => $path,
+                    'body_text' => $text === '' ? null : $text,
+                ]);
+                $keptIds[] = (int) $created->id;
+            }
+
+            $orphanQuery = SiteLawyer::query();
+            if ($keptIds !== []) {
+                $orphanQuery->whereNotIn('id', $keptIds);
+            }
+            foreach ($orphanQuery->get() as $orphan) {
+                $orphan->delete();
+            }
+        });
+
+        return redirect()->route('admin.site.lawyers')->with('status', 'Our lawyers saved.');
+    }
+
+    private function storeSiteLawyerPhoto(\Illuminate\Http\UploadedFile $file): string
+    {
+        $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'jpg');
+        if ($ext === '') {
+            $ext = 'jpg';
+        }
+
+        $filename = 'sitelawyer-'.Str::lower(Str::random(10)).'.'.$ext;
+        $file->storeAs('uploads', $filename, 'public');
+
+        return 'uploads/'.$filename;
     }
 }

@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page;
+use App\Models\SiteLawyer;
+use App\Models\SiteSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class PublicPageController extends Controller
 {
@@ -31,10 +34,23 @@ class PublicPageController extends Controller
             ->orderBy('title')
             ->get();
 
+        $lawyersPageSlug = 'our-lawyers';
+        $siteTeamMembers = collect();
+        if (Schema::hasTable('site_settings') && Schema::hasColumn('site_settings', 'lawyers_page_slug')) {
+            $lawyersPageSlug = SiteSetting::current()->lawyersPageSlug();
+        } elseif (Schema::hasTable('site_settings')) {
+            $lawyersPageSlug = (string) config('fajardo.lawyers_page_slug', 'our-lawyers');
+        }
+        if ($page->slug === $lawyersPageSlug && Schema::hasTable('site_lawyers')) {
+            $siteTeamMembers = SiteLawyer::query()->orderBy('sort_order')->get();
+        }
+
         return view('public.page', [
             'page' => $page,
             'version' => $page->currentVersion,
             'navPages' => $navPages,
+            'lawyersPageSlug' => $lawyersPageSlug,
+            'siteTeamMembers' => $siteTeamMembers,
         ]);
     }
 

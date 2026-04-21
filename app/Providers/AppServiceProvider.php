@@ -31,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
                     'footer_phone_text' => null,
                     'footer_email_text' => null,
                     'footer_map_page_slug' => null,
+                    'lawyers_page_slug' => null,
                 ]));
 
                 return;

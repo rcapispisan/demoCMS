@@ -16,6 +16,7 @@ class SiteSetting extends Model
         'footer_phone_text',
         'footer_email_text',
         'footer_map_page_slug',
+        'lawyers_page_slug',
     ];
 
     public static function current(): self
@@ -26,6 +27,16 @@ class SiteSetting extends Model
         }
 
         return static::query()->create([]);
+    }
+
+    public function lawyersPageSlug(): string
+    {
+        $s = trim((string) ($this->lawyers_page_slug ?? ''));
+        if ($s !== '') {
+            return $s;
+        }
+
+        return (string) config('fajardo.lawyers_page_slug', 'our-lawyers');
     }
 
     public function footerMapPageUrl(): ?string

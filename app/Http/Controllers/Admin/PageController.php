@@ -111,7 +111,26 @@ class PageController extends Controller
             'currentVersion' => $page->currentVersion,
             'versions' => $page->versions,
             'mediaItems' => MediaController::recentItems(60),
+            'pageTemplateEnabled' => Schema::hasColumn('pages', 'page_template'),
         ]);
+    }
+
+    public function updatePageTemplate(Request $request, Page $page)
+    {
+        if (! Schema::hasColumn('pages', 'page_template')) {
+            return redirect()->route('admin.pages.edit', $page)
+                ->withErrors([
+                    'page_template' => 'The database is missing the page_template column. On the server run: php artisan migrate --force',
+                ]);
+        }
+
+        $data = $request->validate([
+            'page_template' => ['required', 'string', Rule::in(['standard', 'lawyers'])],
+        ]);
+
+        $page->forceFill(['page_template' => $data['page_template']])->save();
+
+        return redirect()->route('admin.pages.edit', $page)->with('status', 'Page content type saved.');
     }
 
     public function updateTeam(Request $request, Page $page)

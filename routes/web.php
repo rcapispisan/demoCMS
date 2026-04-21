@@ -32,6 +32,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/pages/create', [AdminPageController::class, 'create'])->name('admin.pages.create');
     Route::post('/pages', [AdminPageController::class, 'store'])->name('admin.pages.store');
     Route::post('/pages/{page}/team', [AdminPageController::class, 'updateTeam'])->name('admin.pages.team.update');
+    Route::post('/pages/{page}/template', [AdminPageController::class, 'updatePageTemplate'])->name('admin.pages.template.update');
     Route::get('/pages/{page}', [AdminPageController::class, 'edit'])->name('admin.pages.edit');
     Route::post('/pages/{page}/versions', [AdminPageController::class, 'storeVersion'])->name('admin.pages.versions.store');
     Route::post('/pages/{page}/versions/current', [AdminPageController::class, 'setCurrentVersion'])->name('admin.pages.versions.setCurrent');
@@ -47,6 +48,8 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::post('/site/header', [SiteLayoutController::class, 'updateHeader'])->name('admin.site.header.update');
     Route::get('/site/footer', [SiteLayoutController::class, 'editFooter'])->name('admin.site.footer');
     Route::post('/site/footer', [SiteLayoutController::class, 'updateFooter'])->name('admin.site.footer.update');
+    Route::get('/site/lawyers', [SiteLayoutController::class, 'editLawyers'])->name('admin.site.lawyers');
+    Route::post('/site/lawyers', [SiteLayoutController::class, 'updateLawyers'])->name('admin.site.lawyers.update');
 });
 
 Route::get('/', function () {

@@ -2,6 +2,12 @@
 
 return [
     /*
+    | Default slug for the page that shows the site-wide lawyer grid (Admin → Our lawyers).
+    | Overridden by Site settings → "Page slug" when set. The page must exist under Pages.
+    */
+    'lawyers_page_slug' => env('FAJARDO_LAWYERS_PAGE_SLUG', 'our-lawyers'),
+
+    /*
     |--------------------------------------------------------------------------
     | Temporary dev seeding
     |--------------------------------------------------------------------------

@@ -10,11 +10,39 @@
     <div class="card">
         <div class="muted">
             Page Title: <span class="pill">{{ $page->slug }}</span>
-            @if ($page->isLawyersTemplate())
-                <span class="pill" style="margin-left:8px;">Lawyers / team</span>
+            @if (! empty($pageTemplateEnabled))
+                @if ($page->isLawyersTemplate())
+                    <span class="pill" style="margin-left:8px;">Lawyers / team</span>
+                @else
+                    <span class="pill" style="margin-left:8px;">Standard</span>
+                @endif
             @endif
         </div>
     </div>
+
+    @if (! empty($pageTemplateEnabled))
+        <div class="card">
+            <h2>Page content type</h2>
+            <p class="muted" style="margin-top:4px;">The team grid is <strong>not</strong> a block here — it appears in the <strong>Team listing</strong> section below when this page is set to <strong>Lawyers / team</strong>.</p>
+            @error('page_template')
+                <p style="color:#b91c1c;">{{ $message }}</p>
+            @enderror
+            <form method="post" action="{{ route('admin.pages.template.update', $page) }}" style="margin-top:10px;">
+                @csrf
+                <label for="page_template_select">Content type</label>
+                <select name="page_template" id="page_template_select" style="max-width:420px;">
+                    <option value="standard" {{ old('page_template', $page->page_template ?? 'standard') === 'standard' ? 'selected' : '' }}>Standard (blocks only in the section below)</option>
+                    <option value="lawyers" {{ old('page_template', $page->page_template ?? 'standard') === 'lawyers' ? 'selected' : '' }}>Lawyers / team (team photos + text above the blocks)</option>
+                </select>
+                <p style="margin-top:10px;"><button type="submit">Save content type</button></p>
+            </form>
+        </div>
+    @else
+        <div class="card" style="border-color:#fecaca;">
+            <strong>Page types unavailable</strong>
+            <p class="muted" style="margin:8px 0 0;">Run <code>php artisan migrate --force</code> on this server to add <code>page_template</code> and team tables. Until then, all pages behave as standard block pages.</p>
+        </div>
+    @endif
 
     @if ($page->isLawyersTemplate())
         <div class="card">

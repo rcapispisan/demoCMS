@@ -13,6 +13,9 @@
     @endphp
 
     {!! $parts[0] !!}
+    @if (($siteTeamMembers ?? collect())->isNotEmpty() && $page->slug === ($lawyersPageSlug ?? 'our-lawyers'))
+        @include('public.partials.page-team-lawyers', ['teamMembers' => $siteTeamMembers])
+    @endif
     @if ($page->isLawyersTemplate())
         @include('public.partials.page-team-lawyers', ['teamMembers' => $page->teamMembers])
     @endif
