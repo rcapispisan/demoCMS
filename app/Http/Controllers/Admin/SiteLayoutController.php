@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Page;
 use App\Models\SiteLawyer;
 use App\Models\SiteSetting;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -77,6 +78,13 @@ class SiteLayoutController extends Controller
 
         $settings->save();
 
+        app(AuditLogger::class)->log(
+            'site.header.updated',
+            null,
+            'updated header',
+            ['fields' => array_keys($data)]
+        );
+
         return redirect()->route('admin.site.header')->with('status', 'Header settings saved.');
     }
 
@@ -118,6 +126,13 @@ class SiteLayoutController extends Controller
             'footer_email_text' => $emptyToNull($data['footer_email_text'] ?? null),
             'footer_map_page_slug' => $emptyToNull($data['footer_map_page_slug'] ?? null),
         ])->save();
+
+        app(AuditLogger::class)->log(
+            'site.footer.updated',
+            null,
+            'updated footer',
+            ['fields' => array_keys($data)]
+        );
 
         return redirect()->route('admin.site.footer')->with('status', 'Footer settings saved.');
     }

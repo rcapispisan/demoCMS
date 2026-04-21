@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Models\Page;
 use App\Http\Controllers\Admin\InvitationController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\SiteLayoutController;
 use App\Http\Controllers\Auth\AcceptInvitationController;
@@ -50,6 +51,8 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::post('/site/footer', [SiteLayoutController::class, 'updateFooter'])->name('admin.site.footer.update');
     Route::get('/site/lawyers', [SiteLayoutController::class, 'editLawyers'])->name('admin.site.lawyers');
     Route::post('/site/lawyers', [SiteLayoutController::class, 'updateLawyers'])->name('admin.site.lawyers.update');
+
+    Route::get('/logs', [AuditLogController::class, 'index'])->name('admin.logs.index');
 });
 
 Route::get('/', function () {
