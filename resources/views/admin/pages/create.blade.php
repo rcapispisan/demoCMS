@@ -1,6 +1,15 @@
+@php
+    $tplOld = old('page_template', 'standard');
+    $oldTeam = old('team_rows', []);
+    $oldTeamKeys = array_keys($oldTeam);
+    $nextTeamKey = 0;
+    if ($tplOld === 'lawyers') {
+        $nextTeamKey = count($oldTeamKeys) > 0 ? (max(array_map('intval', $oldTeamKeys)) + 1) : 1;
+    }
+@endphp
 <x-admin-layout title="Create Page">
     <div class="card">
-        <form method="post" action="{{ route('admin.pages.store') }}">
+        <form method="post" action="{{ route('admin.pages.store') }}" enctype="multipart/form-data" id="createPageForm">
             @csrf
             <div class="row">
                 <div>
@@ -24,6 +33,49 @@
                         Hide in navigation
                     </label>
                 </div>
+            </div>
+
+            <label>Page content type</label>
+            <select name="page_template" id="page_template">
+                <option value="standard" {{ $tplOld === 'standard' ? 'selected' : '' }}>Standard (content blocks on the next screen)</option>
+                <option value="lawyers" {{ $tplOld === 'lawyers' ? 'selected' : '' }}>Lawyers / team (photos + text; line breaks show on the public site; hover or tap photo for text)</option>
+            </select>
+            <p class="muted" style="margin-top:4px;">Lawyers pages still support blocks below the team grid after you save.</p>
+
+            <div id="lawyers-team-block" style="margin-top:14px; border:1px solid #e5e5e5; border-radius:6px; padding:12px; background:#fafafa; display: {{ $tplOld === 'lawyers' ? 'block' : 'none' }};">
+                <strong>Team members</strong>
+                <p class="muted" style="margin:4px 0 10px;">Add a row per person. Photo is optional. Text can include line breaks (they become line breaks on the site, like a paragraph with soft breaks).</p>
+                <div id="team-rows">
+                    @if ($tplOld === 'lawyers')
+                        @if (count($oldTeamKeys) > 0)
+                            @foreach ($oldTeamKeys as $tk)
+                                @php $tk = (int) $tk; @endphp
+                                <div class="card team-row" style="margin-bottom:10px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <span class="pill">Person</span>
+                                        <button type="button" onclick="this.closest('.team-row').remove()">Remove row</button>
+                                    </div>
+                                    <label>Photo</label>
+                                    <input type="file" name="team_rows[{{ $tk }}][photo]" accept="image/*,.svg">
+                                    <label>Info text</label>
+                                    <textarea name="team_rows[{{ $tk }}][body_text]" rows="4" maxlength="8000" placeholder="Name, title, bio…">{{ old('team_rows.'.$tk.'.body_text') }}</textarea>
+                                </div>
+                            @endforeach
+                        @else
+                            <div class="card team-row" style="margin-bottom:10px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <span class="pill">Person</span>
+                                    <button type="button" onclick="this.closest('.team-row').remove()">Remove row</button>
+                                </div>
+                                <label>Photo</label>
+                                <input type="file" name="team_rows[0][photo]" accept="image/*,.svg">
+                                <label>Info text</label>
+                                <textarea name="team_rows[0][body_text]" rows="4" maxlength="8000" placeholder="Name, title, bio…"></textarea>
+                            </div>
+                        @endif
+                    @endif
+                </div>
+                <button type="button" onclick="addTeamRow()">Add person</button>
             </div>
 
             <div style="border:1px solid #e5e5e5; border-radius:6px; padding:12px; margin:12px 0; background:#fafafa;">
@@ -53,5 +105,45 @@
             <button type="submit">Create</button>
         </form>
     </div>
-</x-admin-layout>
 
+    <script>
+        (function () {
+            let teamRowCounter = {{ (int) $nextTeamKey }};
+            const tplSelect = document.getElementById('page_template');
+            const lawyersBlock = document.getElementById('lawyers-team-block');
+            const teamRows = document.getElementById('team-rows');
+
+            function syncLawyersBlock() {
+                if (!tplSelect || !lawyersBlock) return;
+                const on = tplSelect.value === 'lawyers';
+                lawyersBlock.style.display = on ? 'block' : 'none';
+                if (on && teamRows && teamRows.querySelectorAll('.team-row').length === 0) {
+                    addTeamRow();
+                }
+            }
+
+            window.addTeamRow = function () {
+                const i = teamRowCounter++;
+                const wrap = document.getElementById('team-rows');
+                const el = document.createElement('div');
+                el.className = 'card team-row';
+                el.style.marginBottom = '10px';
+                el.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="pill">Person</span>
+                            <button type="button" onclick="this.closest('.team-row').remove()">Remove row</button>
+                        </div>
+                        <label>Photo</label>
+                        <input type="file" name="team_rows[${i}][photo]" accept="image/*,.svg">
+                        <label>Info text</label>
+                        <textarea name="team_rows[${i}][body_text]" rows="4" maxlength="8000" placeholder="Name, title, bio…"></textarea>`;
+                wrap.appendChild(el);
+            };
+
+            if (tplSelect) {
+                tplSelect.addEventListener('change', syncLawyersBlock);
+                document.addEventListener('DOMContentLoaded', syncLawyersBlock);
+            }
+        })();
+    </script>
+</x-admin-layout>

@@ -18,7 +18,7 @@ class PublicPageController extends Controller
 
         $page = Page::query()
             ->where('slug', $slug)
-            ->with(['currentVersion.blocks'])
+            ->with(['currentVersion.blocks', 'teamMembers'])
             ->first();
 
         if (! $page || ! $page->currentVersion) {

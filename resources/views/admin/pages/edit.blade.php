@@ -8,8 +8,53 @@
 
 <x-admin-layout :title="'Edit: ' . $page->title">
     <div class="card">
-        <div class="muted">Page Title: <span class="pill">{{ $page->slug }}</span></div>
+        <div class="muted">
+            Page Title: <span class="pill">{{ $page->slug }}</span>
+            @if ($page->isLawyersTemplate())
+                <span class="pill" style="margin-left:8px;">Lawyers / team</span>
+            @endif
+        </div>
     </div>
+
+    @if ($page->isLawyersTemplate())
+        <div class="card">
+            <h2>Team listing</h2>
+            <p class="muted" style="margin-top:4px;">Saved separately from page versions. Line breaks in text appear on the public site. Visitors see this text when they hover the photo (desktop) or focus/tap the card (touch).</p>
+            @error('team')
+                <p style="color:#b91c1c;">{{ $message }}</p>
+            @enderror
+            <form method="post" action="{{ route('admin.pages.team.update', $page) }}" enctype="multipart/form-data" style="margin-top:12px;">
+                @csrf
+                <div id="team-member-rows">
+                    @foreach ($page->teamMembers as $index => $m)
+                        <div class="card team-member-row" style="margin-bottom:12px;background:#fafafa;">
+                            <input type="hidden" name="members[{{ $index }}][id]" value="{{ $m->id }}">
+                            <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start;">
+                                @if ($m->photoPublicUrl())
+                                    <div style="flex-shrink:0;">
+                                        <img src="{{ $m->photoPublicUrl() }}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:50%;border:1px solid #ddd;">
+                                    </div>
+                                @endif
+                                <div style="flex:1; min-width:200px;">
+                                    <label>Replace photo</label>
+                                    <input type="file" name="members[{{ $index }}][photo]" accept="image/*,.svg">
+                                    <label>Info text</label>
+                                    <textarea name="members[{{ $index }}][body_text]" rows="4" maxlength="8000">{{ old('members.'.$index.'.body_text', $m->body_text) }}</textarea>
+                                    <label style="margin-top:8px; display:block;">
+                                        <input type="checkbox" name="members[{{ $index }}][remove]" value="1"> Remove this person
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                <p style="margin-top:10px;">
+                    <button type="button" onclick="addTeamMemberRow()">Add person</button>
+                    <button type="submit">Save team listing</button>
+                </p>
+            </form>
+        </div>
+    @endif
 
     <div class="card">
         <h2>Save new version (no edit/delete; every save is a new version)</h2>
@@ -436,5 +481,41 @@
 
         existingBlocks.forEach(b => addBlock(b.type, b.data));
     </script>
+
+    @if ($page->isLawyersTemplate())
+        <script>
+            (function () {
+                let nextTeamMemberIndex = {{ $page->teamMembers->count() }};
+                window.addTeamMemberRow = function () {
+                    const i = nextTeamMemberIndex++;
+                    const container = document.getElementById('team-member-rows');
+                    if (!container) return;
+                    const el = document.createElement('div');
+                    el.className = 'card team-member-row';
+                    el.style.marginBottom = '12px';
+                    el.style.background = '#fafafa';
+                    el.innerHTML = `
+                        <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start;">
+                            <div style="flex:1; min-width:200px;">
+                                <label>Photo</label>
+                                <input type="file" name="members[${i}][photo]" accept="image/*,.svg">
+                                <label>Info text</label>
+                                <textarea name="members[${i}][body_text]" rows="4" maxlength="8000" placeholder="Name, title, bio…"></textarea>
+                                <label style="margin-top:8px; display:block;">
+                                    <input type="checkbox" name="members[${i}][remove]" value="1"> Remove this person
+                                </label>
+                            </div>
+                        </div>`;
+                    container.appendChild(el);
+                };
+                document.addEventListener('DOMContentLoaded', function () {
+                    const c = document.getElementById('team-member-rows');
+                    if (c && c.querySelectorAll('.team-member-row').length === 0) {
+                        addTeamMemberRow();
+                    }
+                });
+            })();
+        </script>
+    @endif
 </x-admin-layout>
 

@@ -31,6 +31,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/pages', [AdminPageController::class, 'index'])->name('admin.pages.index');
     Route::get('/pages/create', [AdminPageController::class, 'create'])->name('admin.pages.create');
     Route::post('/pages', [AdminPageController::class, 'store'])->name('admin.pages.store');
+    Route::post('/pages/{page}/team', [AdminPageController::class, 'updateTeam'])->name('admin.pages.team.update');
     Route::get('/pages/{page}', [AdminPageController::class, 'edit'])->name('admin.pages.edit');
     Route::post('/pages/{page}/versions', [AdminPageController::class, 'storeVersion'])->name('admin.pages.versions.store');
     Route::post('/pages/{page}/versions/current', [AdminPageController::class, 'setCurrentVersion'])->name('admin.pages.versions.setCurrent');

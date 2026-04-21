@@ -13,6 +13,7 @@ class Page extends Model
         'title',
         'nav_order',
         'hide_in_navigation',
+        'page_template',
         'current_version_id',
     ];
 
@@ -31,6 +32,16 @@ class Page extends Model
     public function currentVersion(): BelongsTo
     {
         return $this->belongsTo(PageVersion::class, 'current_version_id');
+    }
+
+    public function teamMembers(): HasMany
+    {
+        return $this->hasMany(PageTeamMember::class)->orderBy('sort_order');
+    }
+
+    public function isLawyersTemplate(): bool
+    {
+        return ($this->page_template ?? 'standard') === 'lawyers';
     }
 }
 

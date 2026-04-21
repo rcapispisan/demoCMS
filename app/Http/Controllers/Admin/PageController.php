@@ -5,10 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Page;
 use App\Models\PageBlock;
+use App\Models\PageTeamMember;
 use App\Models\PageVersion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class PageController extends Controller
 {
@@ -29,14 +33,20 @@ class PageController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate([
+        $rules = [
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255'],
             'nav_order' => ['nullable', 'integer', 'min:0'],
             'hide_in_navigation' => ['nullable', 'boolean'],
+            'page_template' => ['required', 'string', Rule::in(['standard', 'lawyers'])],
             'add_initial_spacer' => ['nullable', 'boolean'],
             'initial_spacer_size' => ['nullable', 'string', 'in:br,8,12,16,24,32,48,64,96,128,200'],
-        ]);
+            'team_rows' => ['nullable', 'array'],
+            'team_rows.*.body_text' => ['nullable', 'string', 'max:8000'],
+            'team_rows.*.photo' => ['nullable', 'file', 'max:12288', 'mimes:jpg,jpeg,png,gif,webp,svg'],
+        ];
+
+        $data = $request->validate($rules);
 
         $slug = Str::slug($data['slug'] ?: $data['title']);
 
@@ -45,6 +55,7 @@ class PageController extends Controller
             'slug' => $slug,
             'nav_order' => (int) ($data['nav_order'] ?? 0),
             'hide_in_navigation' => (bool) ($data['hide_in_navigation'] ?? false),
+            'page_template' => $data['page_template'],
         ]);
 
         $version = PageVersion::create([
@@ -56,14 +67,36 @@ class PageController extends Controller
 
         $page->forceFill(['current_version_id' => $version->id])->save();
 
+        $blockPosition = 0;
+
+        if ($data['page_template'] === 'lawyers' && Schema::hasTable('page_team_members')) {
+            $order = 0;
+            $teamInputs = $request->input('team_rows', []);
+            foreach (array_keys($teamInputs) as $idx) {
+                $text = trim((string) data_get($teamInputs, $idx.'.body_text', ''));
+                $file = $request->file('team_rows.'.$idx.'.photo');
+                if ($text === '' && ! $file) {
+                    continue;
+                }
+                $path = $file ? $this->storeTeamMemberPhoto($file) : null;
+                PageTeamMember::create([
+                    'page_id' => $page->id,
+                    'sort_order' => $order++,
+                    'photo_path' => $path,
+                    'body_text' => $text === '' ? null : $text,
+                ]);
+            }
+        }
+
         if ($request->boolean('add_initial_spacer')) {
             $size = $data['initial_spacer_size'] ?? '24';
             PageBlock::create([
                 'page_version_id' => $version->id,
-                'position' => 0,
+                'position' => $blockPosition,
                 'type' => 'spacer',
                 'data' => ['size' => $size],
             ]);
+            $blockPosition++;
         }
 
         return redirect()->route('admin.pages.edit', $page)->with('status', 'Page created.');
@@ -71,7 +104,7 @@ class PageController extends Controller
 
     public function edit(Page $page)
     {
-        $page->load(['currentVersion.blocks', 'versions' => fn ($q) => $q->latest()]);
+        $page->load(['currentVersion.blocks', 'teamMembers', 'versions' => fn ($q) => $q->latest()]);
 
         return view('admin.pages.edit', [
             'page' => $page,
@@ -79,6 +112,106 @@ class PageController extends Controller
             'versions' => $page->versions,
             'mediaItems' => MediaController::recentItems(60),
         ]);
+    }
+
+    public function updateTeam(Request $request, Page $page)
+    {
+        if (! $page->isLawyersTemplate()) {
+            return redirect()->route('admin.pages.edit', $page)
+                ->withErrors(['team' => 'This page is not a lawyers / team profile page.']);
+        }
+
+        if (! Schema::hasTable('page_team_members')) {
+            return redirect()->route('admin.pages.edit', $page)
+                ->withErrors(['team' => 'Run migrations: php artisan migrate --force']);
+        }
+
+        if (! $request->has('members')) {
+            return redirect()->route('admin.pages.edit', $page)
+                ->withErrors(['team' => 'No team rows were submitted. Use "Add person" and try again.']);
+        }
+
+        $data = $request->validate([
+            'members' => ['required', 'array'],
+            'members.*.id' => ['nullable', 'integer', Rule::exists('page_team_members', 'id')->where('page_id', $page->id)],
+            'members.*.body_text' => ['nullable', 'string', 'max:8000'],
+            'members.*.photo' => ['nullable', 'file', 'max:12288', 'mimes:jpg,jpeg,png,gif,webp,svg'],
+        ]);
+
+        $members = $data['members'];
+
+        if ($members === []) {
+            return redirect()->route('admin.pages.edit', $page)
+                ->withErrors(['team' => 'Add at least one person row before saving (use "Add person").']);
+        }
+
+        DB::transaction(function () use ($request, $page, $members): void {
+            $keptIds = [];
+            $sort = 0;
+
+            foreach ($members as $index => $row) {
+                $remove = $request->boolean('members.'.$index.'.remove');
+                $id = $row['id'] ?? null;
+                $text = trim((string) ($row['body_text'] ?? ''));
+                $file = $request->file('members.'.$index.'.photo');
+
+                if ($remove && $id) {
+                    $member = PageTeamMember::query()
+                        ->where('page_id', $page->id)
+                        ->whereKey($id)
+                        ->first();
+                    if ($member) {
+                        $member->delete();
+                    }
+
+                    continue;
+                }
+
+                if ($remove) {
+                    continue;
+                }
+
+                if ($id) {
+                    $member = PageTeamMember::query()
+                        ->where('page_id', $page->id)
+                        ->whereKey($id)
+                        ->firstOrFail();
+                    $member->sort_order = $sort++;
+                    $member->body_text = $text === '' ? null : $text;
+                    if ($file) {
+                        $member->deletePhotoIfPresent();
+                        $member->photo_path = $this->storeTeamMemberPhoto($file);
+                    }
+                    $member->save();
+                    $keptIds[] = (int) $member->id;
+
+                    continue;
+                }
+
+                if ($text === '' && ! $file) {
+                    continue;
+                }
+
+                $path = $file ? $this->storeTeamMemberPhoto($file) : null;
+                $created = PageTeamMember::create([
+                    'page_id' => $page->id,
+                    'sort_order' => $sort++,
+                    'photo_path' => $path,
+                    'body_text' => $text === '' ? null : $text,
+                ]);
+                $keptIds[] = (int) $created->id;
+            }
+
+            $orphanQuery = PageTeamMember::query()->where('page_id', $page->id);
+            if ($keptIds !== []) {
+                $orphanQuery->whereNotIn('id', $keptIds);
+            }
+            foreach ($orphanQuery->get() as $orphan) {
+                $orphan->delete();
+            }
+        });
+
+        return redirect()->route('admin.pages.edit', $page)->with('status', 'Team listing saved.');
     }
 
     public function storeVersion(Request $request, Page $page)
@@ -145,6 +278,19 @@ class PageController extends Controller
         $page->forceFill(['current_version_id' => $version->id])->save();
 
         return redirect()->route('admin.pages.edit', $page)->with('status', 'Undone: current version updated.');
+    }
+
+    private function storeTeamMemberPhoto(\Illuminate\Http\UploadedFile $file): string
+    {
+        $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'jpg');
+        if ($ext === '') {
+            $ext = 'jpg';
+        }
+
+        $filename = 'team-'.Str::lower(Str::random(10)).'.'.$ext;
+        $file->storeAs('uploads', $filename, 'public');
+
+        return 'uploads/'.$filename;
     }
 }
 

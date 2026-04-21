@@ -13,6 +13,9 @@
     @endphp
 
     {!! $parts[0] !!}
+    @if ($page->isLawyersTemplate())
+        @include('public.partials.page-team-lawyers', ['teamMembers' => $page->teamMembers])
+    @endif
     <div class="blocks">
         @foreach ($version->blocks as $block)
             @include('public.blocks.' . $block->type, ['block' => $block])

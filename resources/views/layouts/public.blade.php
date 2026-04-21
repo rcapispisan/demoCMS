@@ -296,6 +296,85 @@
         .blocks { display: flex; flex-direction: column; gap: 18px; }
         .blocks img { max-width: 100%; height: auto; }
 
+        .lawyers-team {
+            margin: 8px 0 28px;
+            padding: 28px 20px 32px;
+            border-radius: 12px;
+            background: linear-gradient(165deg, var(--navy-2) 0%, var(--navy-1) 100%);
+            color: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .lawyers-team__grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 28px 20px;
+            justify-items: center;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+        .lawyer-card {
+            outline: none;
+        }
+        .lawyer-card__cell {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .lawyer-card__img {
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            border: 2px solid rgba(212, 175, 55, 0.55);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        }
+        .lawyer-card__img--placeholder {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+        .lawyer-card__popover {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%) translateY(6px);
+            min-width: 200px;
+            max-width: min(280px, 70vw);
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+            font-size: 14px;
+            line-height: 1.55;
+            color: rgba(255, 255, 255, 0.94);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+            z-index: 20;
+        }
+        .lawyer-card:hover .lawyer-card__popover,
+        .lawyer-card:focus-within .lawyer-card__popover {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(0);
+        }
+        .lawyer-card__popover-inner { text-align: left; }
+        @media (hover: none) {
+            .lawyer-card__popover {
+                bottom: auto;
+                top: calc(100% + 10px);
+                transform: translateX(-50%) translateY(-6px);
+            }
+            .lawyer-card:hover .lawyer-card__popover,
+            .lawyer-card:focus-within .lawyer-card__popover {
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
         .block-spacer { flex-shrink: 0; margin: 0; padding: 0; border: 0; overflow: hidden; }
         .block-spacer--br { line-height: 1; }
 
