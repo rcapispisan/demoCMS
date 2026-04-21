@@ -42,6 +42,8 @@ class PageController extends Controller
             'add_initial_spacer' => ['nullable', 'boolean'],
             'initial_spacer_size' => ['nullable', 'string', 'in:br,8,12,16,24,32,48,64,96,128,200'],
             'team_rows' => ['nullable', 'array'],
+            'team_rows.*.name' => ['nullable', 'string', 'max:255'],
+            'team_rows.*.position' => ['nullable', 'string', 'max:255'],
             'team_rows.*.body_text' => ['nullable', 'string', 'max:8000'],
             'team_rows.*.photo' => ['nullable', 'file', 'max:12288', 'mimes:jpg,jpeg,png,gif,webp,svg'],
         ];
@@ -73,15 +75,19 @@ class PageController extends Controller
             $order = 0;
             $teamInputs = $request->input('team_rows', []);
             foreach (array_keys($teamInputs) as $idx) {
+                $name = trim((string) data_get($teamInputs, $idx.'.name', ''));
+                $position = trim((string) data_get($teamInputs, $idx.'.position', ''));
                 $text = trim((string) data_get($teamInputs, $idx.'.body_text', ''));
                 $file = $request->file('team_rows.'.$idx.'.photo');
-                if ($text === '' && ! $file) {
+                if ($name === '' && $position === '' && $text === '' && ! $file) {
                     continue;
                 }
                 $path = $file ? $this->storeTeamMemberPhoto($file) : null;
                 PageTeamMember::create([
                     'page_id' => $page->id,
                     'sort_order' => $order++,
+                    'name' => $name === '' ? null : $name,
+                    'position' => $position === '' ? null : $position,
                     'photo_path' => $path,
                     'body_text' => $text === '' ? null : $text,
                 ]);
@@ -153,6 +159,8 @@ class PageController extends Controller
         $data = $request->validate([
             'members' => ['required', 'array'],
             'members.*.id' => ['nullable', 'integer', Rule::exists('page_team_members', 'id')->where('page_id', $page->id)],
+            'members.*.name' => ['nullable', 'string', 'max:255'],
+            'members.*.position' => ['nullable', 'string', 'max:255'],
             'members.*.body_text' => ['nullable', 'string', 'max:8000'],
             'members.*.photo' => ['nullable', 'file', 'max:12288', 'mimes:jpg,jpeg,png,gif,webp,svg'],
         ]);
@@ -171,6 +179,8 @@ class PageController extends Controller
             foreach ($members as $index => $row) {
                 $remove = $request->boolean('members.'.$index.'.remove');
                 $id = $row['id'] ?? null;
+                $name = trim((string) ($row['name'] ?? ''));
+                $position = trim((string) ($row['position'] ?? ''));
                 $text = trim((string) ($row['body_text'] ?? ''));
                 $file = $request->file('members.'.$index.'.photo');
 
@@ -196,6 +206,8 @@ class PageController extends Controller
                         ->whereKey($id)
                         ->firstOrFail();
                     $member->sort_order = $sort++;
+                    $member->name = $name === '' ? null : $name;
+                    $member->position = $position === '' ? null : $position;
                     $member->body_text = $text === '' ? null : $text;
                     if ($file) {
                         $member->deletePhotoIfPresent();
@@ -207,7 +219,7 @@ class PageController extends Controller
                     continue;
                 }
 
-                if ($text === '' && ! $file) {
+                if ($name === '' && $position === '' && $text === '' && ! $file) {
                     continue;
                 }
 
@@ -215,6 +227,8 @@ class PageController extends Controller
                 $created = PageTeamMember::create([
                     'page_id' => $page->id,
                     'sort_order' => $sort++,
+                    'name' => $name === '' ? null : $name,
+                    'position' => $position === '' ? null : $position,
                     'photo_path' => $path,
                     'body_text' => $text === '' ? null : $text,
                 ]);

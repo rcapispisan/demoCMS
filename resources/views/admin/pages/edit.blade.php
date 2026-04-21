@@ -64,6 +64,16 @@
                                     </div>
                                 @endif
                                 <div style="flex:1; min-width:200px;">
+                                    <div class="row">
+                                        <div>
+                                            <label>Name</label>
+                                            <input name="members[{{ $index }}][name]" value="{{ old('members.'.$index.'.name', $m->name) }}" maxlength="255">
+                                        </div>
+                                        <div>
+                                            <label>Position</label>
+                                            <input name="members[{{ $index }}][position]" value="{{ old('members.'.$index.'.position', $m->position) }}" maxlength="255">
+                                        </div>
+                                    </div>
                                     <label>Replace photo</label>
                                     <input type="file" name="members[{{ $index }}][photo]" accept="image/*,.svg">
                                     <label>Info text</label>
@@ -525,6 +535,16 @@
                     el.innerHTML = `
                         <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start;">
                             <div style="flex:1; min-width:200px;">
+                                <div class="row">
+                                    <div>
+                                        <label>Name</label>
+                                        <input name="members[${i}][name]" maxlength="255">
+                                    </div>
+                                    <div>
+                                        <label>Position</label>
+                                        <input name="members[${i}][position]" maxlength="255">
+                                    </div>
+                                </div>
                                 <label>Photo</label>
                                 <input type="file" name="members[${i}][photo]" accept="image/*,.svg">
                                 <label>Info text</label>

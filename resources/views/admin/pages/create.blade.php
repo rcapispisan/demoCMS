@@ -55,6 +55,16 @@
                                         <span class="pill">Person</span>
                                         <button type="button" onclick="this.closest('.team-row').remove()">Remove row</button>
                                     </div>
+                                    <div class="row">
+                                        <div>
+                                            <label>Name</label>
+                                            <input name="team_rows[{{ $tk }}][name]" value="{{ old('team_rows.'.$tk.'.name') }}" maxlength="255">
+                                        </div>
+                                        <div>
+                                            <label>Position</label>
+                                            <input name="team_rows[{{ $tk }}][position]" value="{{ old('team_rows.'.$tk.'.position') }}" maxlength="255">
+                                        </div>
+                                    </div>
                                     <label>Photo</label>
                                     <input type="file" name="team_rows[{{ $tk }}][photo]" accept="image/*,.svg">
                                     <label>Info text</label>
@@ -66,6 +76,16 @@
                                 <div style="display:flex; justify-content:space-between; align-items:center;">
                                     <span class="pill">Person</span>
                                     <button type="button" onclick="this.closest('.team-row').remove()">Remove row</button>
+                                </div>
+                                <div class="row">
+                                    <div>
+                                        <label>Name</label>
+                                        <input name="team_rows[0][name]" maxlength="255">
+                                    </div>
+                                    <div>
+                                        <label>Position</label>
+                                        <input name="team_rows[0][position]" maxlength="255">
+                                    </div>
                                 </div>
                                 <label>Photo</label>
                                 <input type="file" name="team_rows[0][photo]" accept="image/*,.svg">
@@ -132,6 +152,16 @@
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <span class="pill">Person</span>
                             <button type="button" onclick="this.closest('.team-row').remove()">Remove row</button>
+                        </div>
+                        <div class="row">
+                            <div>
+                                <label>Name</label>
+                                <input name="team_rows[${i}][name]" maxlength="255">
+                            </div>
+                            <div>
+                                <label>Position</label>
+                                <input name="team_rows[${i}][position]" maxlength="255">
+                            </div>
                         </div>
                         <label>Photo</label>
                         <input type="file" name="team_rows[${i}][photo]" accept="image/*,.svg">

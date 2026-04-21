@@ -20,6 +20,8 @@ class PageTeamMember extends Model
     protected $fillable = [
         'page_id',
         'sort_order',
+        'name',
+        'position',
         'photo_path',
         'body_text',
     ];

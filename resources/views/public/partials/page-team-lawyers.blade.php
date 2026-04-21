@@ -7,6 +7,8 @@
             @foreach ($teamMembers as $member)
                 @php
                     $photoUrl = $member->photoPublicUrl();
+                    $name = trim((string) ($member->name ?? ''));
+                    $position = trim((string) ($member->position ?? ''));
                     $raw = trim((string) ($member->body_text ?? ''));
                     $hasDetail = $raw !== '';
                     if ($hasDetail && ! preg_match('/<[a-z][^>]*>/i', $raw)) {
@@ -27,6 +29,12 @@
                                 @endif
                                 <span class="lawyer-card__hint">Click to view</span>
                             </button>
+                            @if ($name !== '' || $position !== '')
+                                <div class="lawyer-card__meta" aria-hidden="false">
+                                    @if ($name !== '')<div class="lawyer-card__name">{{ $name }}</div>@endif
+                                    @if ($position !== '')<div class="lawyer-card__position">{{ $position }}</div>@endif
+                                </div>
+                            @endif
                             <dialog id="{{ $dialogId }}" class="lawyer-dialog" aria-modal="true">
                                 <div class="lawyer-dialog__chrome">
                                     <button type="button" class="lawyer-dialog__close" aria-label="Close">&times;</button>
@@ -43,6 +51,12 @@
                                     <div class="lawyer-card__img lawyer-card__img--placeholder" aria-hidden="true"></div>
                                 @endif
                             </div>
+                            @if ($name !== '' || $position !== '')
+                                <div class="lawyer-card__meta" aria-hidden="false">
+                                    @if ($name !== '')<div class="lawyer-card__name">{{ $name }}</div>@endif
+                                    @if ($position !== '')<div class="lawyer-card__position">{{ $position }}</div>@endif
+                                </div>
+                            @endif
                         @endif
                     </div>
                 </article>

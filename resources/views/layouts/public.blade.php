@@ -346,6 +346,23 @@
             background: rgba(255, 255, 255, 0.08);
             border-color: rgba(255, 255, 255, 0.18);
         }
+        .lawyer-card__meta {
+            margin-top: 12px;
+            text-align: center;
+            max-width: 220px;
+        }
+        .lawyer-card__name {
+            font-weight: 700;
+            font-size: 14px;
+            line-height: 1.2;
+            color: rgba(255, 255, 255, 0.95);
+        }
+        .lawyer-card__position {
+            margin-top: 4px;
+            font-size: 12px;
+            line-height: 1.2;
+            color: rgba(255, 255, 255, 0.8);
+        }
         .lawyer-card__hint {
             position: absolute;
             left: 50%;

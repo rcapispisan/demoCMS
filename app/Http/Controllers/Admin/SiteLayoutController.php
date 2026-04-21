@@ -156,6 +156,8 @@ class SiteLayoutController extends Controller
             'lawyers_page_slug' => ['nullable', 'string', 'max:255', Rule::exists('pages', 'slug')],
             'members' => ['required', 'array'],
             'members.*.id' => ['nullable', 'integer', Rule::exists('site_lawyers', 'id')],
+            'members.*.name' => ['nullable', 'string', 'max:255'],
+            'members.*.position' => ['nullable', 'string', 'max:255'],
             'members.*.body_text' => ['nullable', 'string', 'max:8000'],
             'members.*.photo' => ['nullable', 'file', 'max:12288', 'mimes:jpg,jpeg,png,gif,webp,svg'],
         ]);
@@ -184,6 +186,8 @@ class SiteLayoutController extends Controller
             foreach ($members as $index => $row) {
                 $remove = $request->boolean('members.'.$index.'.remove');
                 $id = $row['id'] ?? null;
+                $name = trim((string) ($row['name'] ?? ''));
+                $position = trim((string) ($row['position'] ?? ''));
                 $text = trim((string) ($row['body_text'] ?? ''));
                 $file = $request->file('members.'.$index.'.photo');
 
@@ -203,6 +207,8 @@ class SiteLayoutController extends Controller
                 if ($id) {
                     $member = SiteLawyer::query()->whereKey($id)->firstOrFail();
                     $member->sort_order = $sort++;
+                    $member->name = $name === '' ? null : $name;
+                    $member->position = $position === '' ? null : $position;
                     $member->body_text = $text === '' ? null : $text;
                     if ($file) {
                         $member->deletePhotoIfPresent();
@@ -221,6 +227,8 @@ class SiteLayoutController extends Controller
                 $path = $file ? $this->storeSiteLawyerPhoto($file) : null;
                 $created = SiteLawyer::query()->create([
                     'sort_order' => $sort++,
+                    'name' => $name === '' ? null : $name,
+                    'position' => $position === '' ? null : $position,
                     'photo_path' => $path,
                     'body_text' => $text === '' ? null : $text,
                 ]);

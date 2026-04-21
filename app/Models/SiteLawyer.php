@@ -20,6 +20,8 @@ class SiteLawyer extends Model
 
     protected $fillable = [
         'sort_order',
+        'name',
+        'position',
         'photo_path',
         'body_text',
     ];
