@@ -21,7 +21,9 @@
     @endif
     <div class="blocks">
         @foreach ($version->blocks as $block)
-            @include('public.blocks.' . $block->type, ['block' => $block])
+            <div class="block">
+                @include('public.blocks.' . $block->type, ['block' => $block])
+            </div>
         @endforeach
     </div>
     {!! $parts[1] ?? '' !!}

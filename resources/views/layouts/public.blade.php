@@ -288,6 +288,38 @@
         }
         .content img { max-width: 100%; height: auto; }
 
+        /* Cleaner reading column (matches older legacy look) */
+        .blocks { display: flex; flex-direction: column; gap: 18px; }
+        .block { width: 100%; }
+        .block-paragraph,
+        .block-html {
+            max-width: 760px;
+            margin-left: auto;
+            margin-right: auto;
+            font-size: 16px;
+            line-height: 1.75;
+            color: rgba(15, 23, 42, 0.88);
+        }
+        .block-paragraph { white-space: normal; }
+        .block-html h1, .block-html h2, .block-html h3,
+        .block-html p, .block-html ul, .block-html ol, .block-html li {
+            color: inherit;
+        }
+        .block-image,
+        .block-carousel,
+        .block-spacer {
+            max-width: 960px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .block-image img,
+        .block-carousel img { border-radius: 10px; }
+
+        @media (max-width: 640px) {
+            .block-paragraph,
+            .block-html { font-size: 15px; line-height: 1.7; }
+        }
+
         .site-footer {
             margin-top: auto;
             color: rgba(255,255,255,0.92);
@@ -354,7 +386,6 @@
         .contact-list { margin: 12px 0 0; padding-left: 18px; color: rgba(255,255,255,0.88); }
         .contact-list li { margin: 8px 0; }
 
-        .blocks { display: flex; flex-direction: column; gap: 18px; }
         .blocks img { max-width: 100%; height: auto; }
 
         .lawyers-team {
