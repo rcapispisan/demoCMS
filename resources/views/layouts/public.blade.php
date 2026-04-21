@@ -29,11 +29,12 @@
 
         /* Sliding diagonal stripes (tune on .site-header) */
         .site-header {
-            --header-stripe-base: #0a101c;
-            --header-stripe-a: #141b26;
-            --header-stripe-b: #1e2a3c;
-            --header-stripe-c: #2a3850;
-            --header-stripe-d: #3a4d68;
+            --header-stripe-base: #060910;
+            /* Dark / light stops are farther apart for clearer diagonal bands */
+            --header-stripe-a: #030508;
+            --header-stripe-b: #3a5a7e;
+            --header-stripe-c: #0a121c;
+            --header-stripe-d: #5c7a9c;
             --header-stripe-opacity-1: 0.42;
             --header-stripe-opacity-2: 0.36;
             --header-stripe-opacity-3: 0.3;
@@ -46,7 +47,8 @@
             --header-stripe-dur-2: 5.2s;
             --header-stripe-dur-3: 6.2s;
             --header-stripe-dur-4: 7.4s;
-            --header-stripe-slide: 22%;
+            /* Horizontal slide distance (was 22%; −30% ≈ 15.4%) */
+            --header-stripe-slide: 15.4%;
 
             position: relative;
             overflow: hidden;
@@ -89,13 +91,13 @@
 
         .site-header__stripe--3 {
             opacity: var(--header-stripe-opacity-3);
-            background-image: linear-gradient(var(--header-stripe-angle-3), var(--header-stripe-c) 50%, var(--header-stripe-a) 50%);
+            background-image: linear-gradient(var(--header-stripe-angle-3), var(--header-stripe-c) 50%, var(--header-stripe-d) 50%);
             animation-duration: var(--header-stripe-dur-3);
         }
 
         .site-header__stripe--4 {
             opacity: var(--header-stripe-opacity-4);
-            background-image: linear-gradient(var(--header-stripe-angle-4), var(--header-stripe-c) 50%, var(--header-stripe-d) 50%);
+            background-image: linear-gradient(var(--header-stripe-angle-4), var(--header-stripe-d) 50%, var(--header-stripe-a) 50%);
             animation-duration: var(--header-stripe-dur-4);
             animation-direction: alternate-reverse;
         }
