@@ -206,6 +206,12 @@
             mediaPickerCarouselTextarea = null;
         }
 
+        function truncatePickerFilename(name, maxLen) {
+            const s = (name || '').toString();
+            if (s.length <= maxLen) return s;
+            return s.slice(0, maxLen) + '...';
+        }
+
         function filterMediaPicker() {
             const el = document.getElementById('mediaPickerSearch');
             const q = (el && el.value || '').trim().toLowerCase();
@@ -270,6 +276,13 @@
                     pickMediaUrl(item.url);
                 });
                 wrap.appendChild(btn);
+
+                const cap = document.createElement('div');
+                cap.className = 'media-picker-caption';
+                cap.textContent = truncatePickerFilename(bn, 20);
+                cap.title = bn;
+                wrap.appendChild(cap);
+
                 grid.appendChild(wrap);
             });
         }

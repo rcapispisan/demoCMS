@@ -152,6 +152,18 @@
             gap: 4px;
             min-width: 0;
         }
+        .media-picker-caption {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            font-size: 11px;
+            line-height: 1.25;
+            color: #444;
+            text-align: center;
+            overflow: hidden;
+            word-break: break-all;
+            font-family: ui-monospace, Menlo, monospace;
+        }
         .media-picker-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
