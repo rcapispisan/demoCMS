@@ -22,13 +22,25 @@ class SiteLayoutController extends Controller
         $data = $request->validate([
             'header_top_text' => ['nullable', 'string', 'max:5000'],
             'header_bottom_text' => ['nullable', 'string', 'max:5000'],
+            'header_brand_title' => ['nullable', 'string', 'max:255'],
+            'header_brand_subtitle' => ['nullable', 'string', 'max:500'],
             'header_logo' => ['nullable', 'file', 'max:4096', 'mimes:jpg,jpeg,png,gif,webp,svg'],
+            'remove_header_logo' => ['nullable', 'boolean'],
         ]);
 
         $settings = SiteSetting::current();
 
         $settings->header_top_text = $data['header_top_text'] ?? null;
         $settings->header_bottom_text = $data['header_bottom_text'] ?? null;
+        $settings->header_brand_title = $data['header_brand_title'] ?? null;
+        $settings->header_brand_subtitle = $data['header_brand_subtitle'] ?? null;
+
+        if ($request->boolean('remove_header_logo')) {
+            if ($settings->header_logo_path && Storage::disk('public')->exists($settings->header_logo_path)) {
+                Storage::disk('public')->delete($settings->header_logo_path);
+            }
+            $settings->header_logo_path = null;
+        }
 
         if ($request->hasFile('header_logo')) {
             $file = $request->file('header_logo');

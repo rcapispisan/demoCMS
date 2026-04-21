@@ -10,6 +10,8 @@ class SiteSetting extends Model
         'header_logo_path',
         'header_top_text',
         'header_bottom_text',
+        'header_brand_title',
+        'header_brand_subtitle',
         'footer_column_1',
         'footer_column_2',
         'footer_column_3',

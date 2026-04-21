@@ -146,6 +146,22 @@
         .brand__mark svg { width: 30px; height: 30px; color: #0b1f3d; }
         .brand__logo { width: 100%; height: 100%; object-fit: contain; border-radius: 999px; display: block; }
 
+        .brand__mark--placeholder {
+            background: rgba(255,255,255,0.08);
+            border: 1px dashed rgba(255,255,255,0.35);
+            box-shadow: none;
+        }
+        .brand__logo-placeholder {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.55);
+            text-align: center;
+            line-height: 1.2;
+            padding: 0 4px;
+        }
+
         .brand__text { text-align: left; }
         .brand__name { font-size: 34px; letter-spacing: 0.06em; font-weight: 800; line-height: 1; }
         .brand__sub { margin-top: 10px; font-size: 12px; letter-spacing: 0.10em; text-transform: uppercase; opacity: 0.92; }
@@ -231,30 +247,41 @@
                 <div class="site-header__stripe site-header__stripe--4"></div>
             </div>
             <div class="site-header__inner">
-                @if (! empty(trim($siteSettings->header_top_text ?? '')))
-                    <p class="header-tagline header-tagline--top">{!! nl2br(e($siteSettings->header_top_text)) !!}</p>
+                @php
+                    $headerTop = trim((string) ($siteSettings->header_top_text ?? ''));
+                    $headerBottom = trim((string) ($siteSettings->header_bottom_text ?? ''));
+                    $brandTitle = trim((string) ($siteSettings->header_brand_title ?? ''));
+                    $brandSub = trim((string) ($siteSettings->header_brand_subtitle ?? ''));
+                    $hasBrandText = $brandTitle !== '' || $brandSub !== '';
+                    $hasUploadedLogo = (bool) ($siteSettings->header_logo_path ?? null);
+                    $showLogoRow = $hasUploadedLogo || $hasBrandText;
+                @endphp
+                @if ($headerTop !== '')
+                    <p class="header-tagline header-tagline--top">{!! nl2br(e($headerTop)) !!}</p>
                 @endif
-                <div class="brand" aria-label="Fajardo Law Offices">
-                    <div class="brand__mark" aria-hidden="true" title="Logo">
-                        @if ($siteSettings->header_logo_path ?? null)
-                            <img class="brand__logo" src="{{ $siteSettings->headerLogoPublicUrl() }}" alt="Fajardo Law Offices logo">
-                        @elseif (file_exists(public_path('logo.png')))
-                            <img class="brand__logo" src="/logo.png" alt="Fajardo Law Offices logo">
-                        @else
-                            <svg viewBox="0 0 24 24" fill="none">
-                                <path d="M12 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                                <path d="M8 21h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                                <path d="M9 7h6M9 11h6M9 15h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                            </svg>
+                @if ($showLogoRow)
+                    <div class="brand" aria-label="Site header">
+                        <div class="brand__mark @if (! $hasUploadedLogo) brand__mark--placeholder @endif" title="{{ $hasUploadedLogo ? 'Logo' : 'No logo uploaded' }}">
+                            @if ($hasUploadedLogo)
+                                <img class="brand__logo" src="{{ $siteSettings->headerLogoPublicUrl() }}" alt="{{ $brandTitle !== '' ? $brandTitle : 'Site logo' }}">
+                            @else
+                                <span class="brand__logo-placeholder">No logo</span>
+                            @endif
+                        </div>
+                        @if ($hasBrandText)
+                            <div class="brand__text">
+                                @if ($brandTitle !== '')
+                                    <div class="brand__name">{{ $brandTitle }}</div>
+                                @endif
+                                @if ($brandSub !== '')
+                                    <div class="brand__sub">{{ $brandSub }}</div>
+                                @endif
+                            </div>
                         @endif
                     </div>
-                    <div class="brand__text">
-                        <div class="brand__name">FAJARDO LAW</div>
-                        <div class="brand__sub">Fajardo Law Offices</div>
-                    </div>
-                </div>
-                @if (! empty(trim($siteSettings->header_bottom_text ?? '')))
-                    <p class="header-tagline header-tagline--bottom">{!! nl2br(e($siteSettings->header_bottom_text)) !!}</p>
+                @endif
+                @if ($headerBottom !== '')
+                    <p class="header-tagline header-tagline--bottom">{!! nl2br(e($headerBottom)) !!}</p>
                 @endif
                 <div class="brand__rule" style="margin-left:auto;margin-right:auto;"></div>
 

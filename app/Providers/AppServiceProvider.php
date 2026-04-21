@@ -27,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
                 $view->with('siteSettings', new SiteSetting([
                     'footer_column_layout' => 'all',
                     'footer_alignment' => 'left',
+                    'header_brand_title' => null,
+                    'header_brand_subtitle' => null,
                 ]));
 
                 return;
