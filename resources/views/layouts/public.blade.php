@@ -33,15 +33,19 @@
             --header-stripe-a: #141b26;
             --header-stripe-b: #1e2a3c;
             --header-stripe-c: #2a3850;
+            --header-stripe-d: #3a4d68;
             --header-stripe-opacity-1: 0.42;
             --header-stripe-opacity-2: 0.36;
             --header-stripe-opacity-3: 0.3;
+            --header-stripe-opacity-4: 0.24;
             --header-stripe-angle-1: -58deg;
             --header-stripe-angle-2: -52deg;
             --header-stripe-angle-3: -64deg;
+            --header-stripe-angle-4: -55deg;
             --header-stripe-dur-1: 4s;
             --header-stripe-dur-2: 5.2s;
             --header-stripe-dur-3: 6.2s;
+            --header-stripe-dur-4: 7.4s;
             --header-stripe-slide: 22%;
 
             position: relative;
@@ -87,6 +91,13 @@
             opacity: var(--header-stripe-opacity-3);
             background-image: linear-gradient(var(--header-stripe-angle-3), var(--header-stripe-c) 50%, var(--header-stripe-a) 50%);
             animation-duration: var(--header-stripe-dur-3);
+        }
+
+        .site-header__stripe--4 {
+            opacity: var(--header-stripe-opacity-4);
+            background-image: linear-gradient(var(--header-stripe-angle-4), var(--header-stripe-c) 50%, var(--header-stripe-d) 50%);
+            animation-duration: var(--header-stripe-dur-4);
+            animation-direction: alternate-reverse;
         }
 
         @keyframes siteHeaderStripeSlide {
@@ -195,6 +206,7 @@
                 <div class="site-header__stripe site-header__stripe--1"></div>
                 <div class="site-header__stripe site-header__stripe--2"></div>
                 <div class="site-header__stripe site-header__stripe--3"></div>
+                <div class="site-header__stripe site-header__stripe--4"></div>
             </div>
             <div class="site-header__inner">
                 <div class="brand" aria-label="Fajardo Law Offices">
