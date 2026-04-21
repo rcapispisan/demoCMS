@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -28,12 +29,26 @@ class SiteLayoutController extends Controller
             'remove_header_logo' => ['nullable', 'boolean'],
         ]);
 
+        if (! Schema::hasColumn('site_settings', 'header_brand_title')) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors([
+                    'schema' => 'The database is missing new header columns. On the server run: php artisan migrate --force',
+                ]);
+        }
+
         $settings = SiteSetting::current();
 
-        $settings->header_top_text = $data['header_top_text'] ?? null;
-        $settings->header_bottom_text = $data['header_bottom_text'] ?? null;
-        $settings->header_brand_title = $data['header_brand_title'] ?? null;
-        $settings->header_brand_subtitle = $data['header_brand_subtitle'] ?? null;
+        $emptyToNull = static function (?string $v): ?string {
+            $v = $v === null ? '' : trim($v);
+
+            return $v === '' ? null : $v;
+        };
+
+        $settings->header_top_text = $emptyToNull($data['header_top_text'] ?? null);
+        $settings->header_bottom_text = $emptyToNull($data['header_bottom_text'] ?? null);
+        $settings->header_brand_title = $emptyToNull($data['header_brand_title'] ?? null);
+        $settings->header_brand_subtitle = $emptyToNull($data['header_brand_subtitle'] ?? null);
 
         if ($request->boolean('remove_header_logo')) {
             if ($settings->header_logo_path && Storage::disk('public')->exists($settings->header_logo_path)) {
