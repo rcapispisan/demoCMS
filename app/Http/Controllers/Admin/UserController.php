@@ -85,7 +85,7 @@ class UserController extends Controller
         $email = $user->email;
         $user->delete();
 
-        app(AuditLogger::class)->log('user.deleted', null, 'deleted user', ['email' => $email]);
+        app(AuditLogger::class)->log('user.deleted', null, 'deleted user '.$email, ['email' => $email]);
 
         return redirect()->route('admin.users.index')->with('status', 'User deleted.');
     }

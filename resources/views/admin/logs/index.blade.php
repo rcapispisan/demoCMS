@@ -1,4 +1,8 @@
 <x-admin-layout title="Logs">
+    @php
+        $showActor = $logs->getCollection()->whereNotNull('actor_email')->isNotEmpty();
+    @endphp
+
     <div class="card">
         <h2>Audit logs</h2>
         <div class="muted">Newest first</div>
@@ -9,7 +13,9 @@
             <thead>
                 <tr>
                     <th align="left">When</th>
-                    <th align="left">Who</th>
+                    @if ($showActor)
+                        <th align="left">Actioned by</th>
+                    @endif
                     <th align="left">Action</th>
                     <th align="left">What</th>
                     <th align="left">Message</th>
@@ -19,7 +25,9 @@
                 @forelse ($logs as $log)
                     <tr>
                         <td class="muted">{{ $log->created_at?->format('Y-m-d H:i:s') }}</td>
-                        <td>{{ $log->actor_email ?? '—' }}</td>
+                        @if ($showActor)
+                            <td>{{ $log->actor_email ?? '—' }}</td>
+                        @endif
                         <td><span class="pill">{{ $log->action }}</span></td>
                         <td class="muted">
                             @if ($log->subject_type)
@@ -35,7 +43,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="muted">No logs yet.</td>
+                        <td colspan="{{ $showActor ? 5 : 4 }}" class="muted">No logs yet.</td>
                     </tr>
                 @endforelse
             </tbody>
