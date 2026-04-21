@@ -12,11 +12,10 @@ class SiteSetting extends Model
         'header_bottom_text',
         'header_brand_title',
         'header_brand_subtitle',
-        'footer_column_1',
-        'footer_column_2',
-        'footer_column_3',
-        'footer_column_layout',
-        'footer_alignment',
+        'footer_location_text',
+        'footer_phone_text',
+        'footer_email_text',
+        'footer_map_page_slug',
     ];
 
     public static function current(): self
@@ -26,10 +25,21 @@ class SiteSetting extends Model
             return $row;
         }
 
-        return static::query()->create([
-            'footer_column_layout' => 'all',
-            'footer_alignment' => 'left',
-        ]);
+        return static::query()->create([]);
+    }
+
+    public function footerMapPageUrl(): ?string
+    {
+        $slug = trim((string) ($this->footer_map_page_slug ?? ''));
+        if ($slug === '') {
+            return null;
+        }
+
+        if (! Page::query()->where('slug', $slug)->exists()) {
+            return null;
+        }
+
+        return route('public.page.slug', ['slug' => $slug]);
     }
 
     public function headerLogoPublicUrl(): ?string

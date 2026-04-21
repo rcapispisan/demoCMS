@@ -25,10 +25,12 @@ class AppServiceProvider extends ServiceProvider
         View::composer('layouts.public', function ($view): void {
             if (! Schema::hasTable('site_settings')) {
                 $view->with('siteSettings', new SiteSetting([
-                    'footer_column_layout' => 'all',
-                    'footer_alignment' => 'left',
                     'header_brand_title' => null,
                     'header_brand_subtitle' => null,
+                    'footer_location_text' => null,
+                    'footer_phone_text' => null,
+                    'footer_email_text' => null,
+                    'footer_map_page_slug' => null,
                 ]));
 
                 return;

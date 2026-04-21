@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Page;
 use App\Models\SiteSetting;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -80,26 +82,39 @@ class SiteLayoutController extends Controller
     {
         return view('admin.site.footer', [
             'settings' => SiteSetting::current(),
+            'mapPageChoices' => Page::query()->orderBy('title')->get(['id', 'slug', 'title']),
         ]);
     }
 
     public function updateFooter(Request $request)
     {
+        if (! Schema::hasColumn('site_settings', 'footer_location_text')) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors([
+                    'schema' => 'The database is missing new footer columns. On the server run: php artisan migrate --force',
+                ]);
+        }
+
         $data = $request->validate([
-            'footer_column_1' => ['nullable', 'string', 'max:20000'],
-            'footer_column_2' => ['nullable', 'string', 'max:20000'],
-            'footer_column_3' => ['nullable', 'string', 'max:20000'],
-            'footer_column_layout' => ['required', 'string', 'in:all,1,2,3'],
-            'footer_alignment' => ['required', 'string', 'in:left,center,right'],
+            'footer_location_text' => ['nullable', 'string', 'max:5000'],
+            'footer_phone_text' => ['nullable', 'string', 'max:2000'],
+            'footer_email_text' => ['nullable', 'string', 'max:2000'],
+            'footer_map_page_slug' => ['nullable', 'string', 'max:255', Rule::exists('pages', 'slug')],
         ]);
+
+        $emptyToNull = static function (?string $v): ?string {
+            $v = $v === null ? '' : trim($v);
+
+            return $v === '' ? null : $v;
+        };
 
         $settings = SiteSetting::current();
         $settings->fill([
-            'footer_column_1' => $data['footer_column_1'] ?? null,
-            'footer_column_2' => $data['footer_column_2'] ?? null,
-            'footer_column_3' => $data['footer_column_3'] ?? null,
-            'footer_column_layout' => $data['footer_column_layout'],
-            'footer_alignment' => $data['footer_alignment'],
+            'footer_location_text' => $emptyToNull($data['footer_location_text'] ?? null),
+            'footer_phone_text' => $emptyToNull($data['footer_phone_text'] ?? null),
+            'footer_email_text' => $emptyToNull($data['footer_email_text'] ?? null),
+            'footer_map_page_slug' => $emptyToNull($data['footer_map_page_slug'] ?? null),
         ])->save();
 
         return redirect()->route('admin.site.footer')->with('status', 'Footer settings saved.');

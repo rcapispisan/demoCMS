@@ -238,17 +238,48 @@
             max-width: 1120px;
             margin: 0 auto;
             padding: 28px 18px;
-            display: grid;
-            gap: 22px;
+            text-align: left;
         }
-        .site-footer__inner--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .site-footer__inner--cols-1 { grid-template-columns: minmax(0, 1fr); max-width: 720px; }
-        .site-footer__inner--align-left { justify-items: start; text-align: left; }
-        .site-footer__inner--align-center { justify-items: center; text-align: center; }
-        .site-footer__inner--align-right { justify-items: end; text-align: right; }
-        .site-footer__col { min-width: 0; }
-        @media (max-width: 860px) {
-            .site-footer__inner--cols-3 { grid-template-columns: 1fr; }
+        .footer-contact {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            max-width: 720px;
+        }
+        .footer-contact__item {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            margin: 0 0 20px;
+        }
+        .footer-contact__item:last-child { margin-bottom: 0; }
+        .footer-contact__icon {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            color: #8e8e93;
+            margin-top: 2px;
+        }
+        .footer-contact__svg {
+            width: 22px;
+            height: 22px;
+            display: block;
+        }
+        .footer-contact__body {
+            font-size: 15px;
+            line-height: 1.55;
+            color: rgba(255, 255, 255, 0.88);
+            font-weight: 400;
+        }
+        .footer-contact__body a {
+            color: inherit;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+            transition: border-color 0.15s ease, color 0.15s ease;
+        }
+        .footer-contact__body a:hover {
+            border-bottom-color: rgba(255, 255, 255, 0.5);
+            color: #fff;
         }
 
         .header-tagline { font-size: 13px; letter-spacing: 0.06em; color: rgba(255,255,255,0.82); max-width: 720px; margin-left: auto; margin-right: auto; }
@@ -342,29 +373,40 @@
         </main>
 
         @php
-            $footerLayout = $siteSettings->footer_column_layout ?? 'all';
-            $footerAlign = in_array($siteSettings->footer_alignment ?? 'left', ['left', 'center', 'right'], true)
-                ? $siteSettings->footer_alignment
-                : 'left';
-            $footerInnerClass = 'site-footer__inner site-footer__inner--align-' . $footerAlign;
-            $footerInnerClass .= $footerLayout === 'all' ? ' site-footer__inner--cols-3' : ' site-footer__inner--cols-1';
+            $footerLoc = trim((string) ($siteSettings->footer_location_text ?? ''));
+            $footerPhone = trim((string) ($siteSettings->footer_phone_text ?? ''));
+            $footerMail = trim((string) ($siteSettings->footer_email_text ?? ''));
+            $footerMapUrl = $siteSettings->footerMapPageUrl();
         @endphp
         <footer class="site-footer">
-            <div class="{{ $footerInnerClass }}">
-                @if (in_array($footerLayout, ['1', '2', '3'], true))
-                    <section class="site-footer__col">
-                        @if ($footerLayout === '1')
-                            {!! $siteSettings->footer_column_1 ?? '' !!}
-                        @elseif ($footerLayout === '2')
-                            {!! $siteSettings->footer_column_2 ?? '' !!}
-                        @else
-                            {!! $siteSettings->footer_column_3 ?? '' !!}
+            <div class="site-footer__inner">
+                @if ($footerLoc !== '' || $footerPhone !== '' || $footerMail !== '')
+                    <ul class="footer-contact">
+                        @if ($footerLoc !== '')
+                            <li class="footer-contact__item">
+                                <span class="footer-contact__icon">@include('partials.footer-contact-svg', ['name' => 'location'])</span>
+                                <div class="footer-contact__body">
+                                    @if ($footerMapUrl)
+                                        <a href="{{ $footerMapUrl }}">{!! nl2br(e($footerLoc)) !!}</a>
+                                    @else
+                                        {!! nl2br(e($footerLoc)) !!}
+                                    @endif
+                                </div>
+                            </li>
                         @endif
-                    </section>
-                @else
-                    <section class="site-footer__col">{!! $siteSettings->footer_column_1 ?? '' !!}</section>
-                    <section class="site-footer__col">{!! $siteSettings->footer_column_2 ?? '' !!}</section>
-                    <section class="site-footer__col">{!! $siteSettings->footer_column_3 ?? '' !!}</section>
+                        @if ($footerPhone !== '')
+                            <li class="footer-contact__item">
+                                <span class="footer-contact__icon">@include('partials.footer-contact-svg', ['name' => 'phone'])</span>
+                                <div class="footer-contact__body">{!! nl2br(e($footerPhone)) !!}</div>
+                            </li>
+                        @endif
+                        @if ($footerMail !== '')
+                            <li class="footer-contact__item">
+                                <span class="footer-contact__icon">@include('partials.footer-contact-svg', ['name' => 'mail'])</span>
+                                <div class="footer-contact__body">{!! nl2br(e($footerMail)) !!}</div>
+                            </li>
+                        @endif
+                    </ul>
                 @endif
             </div>
         </footer>
