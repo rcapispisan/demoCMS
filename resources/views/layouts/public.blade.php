@@ -29,11 +29,11 @@
 
         /* Sliding diagonal stripes (tune on .site-header) */
         .site-header {
-            --header-stripe-base: #060910;
-            /* Dark / light stops are farther apart for clearer diagonal bands */
-            --header-stripe-a: #030508;
+            --header-stripe-base: #0c131d;
+            /* Darkest stops lifted toward mid navy (closer to next dark blue) */
+            --header-stripe-a: #141f2e;
             --header-stripe-b: #3a5a7e;
-            --header-stripe-c: #0a121c;
+            --header-stripe-c: #1a2636;
             --header-stripe-d: #5c7a9c;
             --header-stripe-opacity-1: 0.42;
             --header-stripe-opacity-2: 0.36;
@@ -43,11 +43,11 @@
             --header-stripe-angle-2: -52deg;
             --header-stripe-angle-3: -64deg;
             --header-stripe-angle-4: -55deg;
-            /* 80% slower than prior pass (durations × 1.8) */
-            --header-stripe-dur-1: 10.8s;
-            --header-stripe-dur-2: 14.04s;
-            --header-stripe-dur-3: 16.74s;
-            --header-stripe-dur-4: 19.98s;
+            /* Motion ×3 vs prior values (300% slower) */
+            --header-stripe-dur-1: 32.4s;
+            --header-stripe-dur-2: 42.12s;
+            --header-stripe-dur-3: 50.22s;
+            --header-stripe-dur-4: 59.94s;
             /* Horizontal slide distance (was 22%; −30% ≈ 15.4%) */
             --header-stripe-slide: 15.4%;
 
