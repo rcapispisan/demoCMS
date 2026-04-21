@@ -34,6 +34,8 @@ class PageController extends Controller
             'slug' => ['nullable', 'string', 'max:255'],
             'nav_order' => ['nullable', 'integer', 'min:0'],
             'hide_in_navigation' => ['nullable', 'boolean'],
+            'add_initial_spacer' => ['nullable', 'boolean'],
+            'initial_spacer_size' => ['nullable', 'string', 'in:br,8,12,16,24,32,48,64,96,128,200'],
         ]);
 
         $slug = Str::slug($data['slug'] ?: $data['title']);
@@ -53,6 +55,16 @@ class PageController extends Controller
         ]);
 
         $page->forceFill(['current_version_id' => $version->id])->save();
+
+        if ($request->boolean('add_initial_spacer')) {
+            $size = $data['initial_spacer_size'] ?? '24';
+            PageBlock::create([
+                'page_version_id' => $version->id,
+                'position' => 0,
+                'type' => 'spacer',
+                'data' => ['size' => $size],
+            ]);
+        }
 
         return redirect()->route('admin.pages.edit', $page)->with('status', 'Page created.');
     }
@@ -77,7 +89,7 @@ class PageController extends Controller
             'nav_order' => ['nullable', 'integer', 'min:0'],
             'hide_in_navigation' => ['nullable', 'boolean'],
             'blocks' => ['nullable', 'array'],
-            'blocks.*.type' => ['required_with:blocks', 'string', 'in:paragraph,image,carousel,html'],
+            'blocks.*.type' => ['required_with:blocks', 'string', 'in:paragraph,image,carousel,html,spacer'],
             'blocks.*.data' => ['nullable', 'array'],
         ]);
 

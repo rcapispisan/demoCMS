@@ -9,8 +9,8 @@
             <thead>
                 <tr>
                     <th align="left">Order</th>
-                    <th align="left">Title</th>
-                    <th align="left">Slug</th>
+                    <th align="left">Title (navigation label)</th>
+                    <th align="left">Page Title</th>
                     <th align="left">Nav</th>
                     <th align="left"></th>
                 </tr>

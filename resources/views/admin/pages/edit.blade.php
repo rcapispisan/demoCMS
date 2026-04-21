@@ -8,7 +8,7 @@
 
 <x-admin-layout :title="'Edit: ' . $page->title">
     <div class="card">
-        <div class="muted">Slug: <span class="pill">{{ $page->slug }}</span></div>
+        <div class="muted">Page Title: <span class="pill">{{ $page->slug }}</span></div>
     </div>
 
     <div class="card">
@@ -24,7 +24,7 @@
 
             <div class="row">
                 <div>
-                    <label>Title (nav label)</label>
+                    <label>Title (navigation label)</label>
                     <input name="title" value="{{ old('title', $page->title) }}" required>
                 </div>
                 <div>
@@ -54,6 +54,7 @@
                         <button type="button" onclick="addBlock('image')">Add image</button>
                         <button type="button" onclick="addBlock('carousel')">Add carousel</button>
                         <button type="button" onclick="addBlock('html')">Add html</button>
+                        <button type="button" onclick="addBlock('spacer')">Add spacer</button>
                     </div>
                 </div>
                 <div class="muted">Reorder with up/down. Carousel images are JSON for now.</div>
@@ -171,6 +172,39 @@
                         </div>
                         <textarea data-field="images_json" placeholder='[{"src":"/img/a.jpg","alt":"A","href":""}]'>${escapeHtml(JSON.stringify(data.images || [], null, 2))}</textarea>
                         <input type="hidden" data-type value="carousel">
+                    </div>
+                `;
+            }
+
+            if (type === 'spacer') {
+                const sz = String(data.size || '24');
+                const sel = v => (sz === v ? ' selected' : '');
+                return `
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="pill">spacer</span>
+                            <div>
+                                <button type="button" onclick="moveBlock(this, -1)">Up</button>
+                                <button type="button" onclick="moveBlock(this, 1)">Down</button>
+                                <button type="button" onclick="removeBlock(this)">Remove</button>
+                            </div>
+                        </div>
+                        <p class="muted" style="margin:0 0 8px;">Adds vertical space on the public page (empty gap or a single line break).</p>
+                        <label>Spacer size</label>
+                        <select data-field="spacer_size">
+                            <option value="br"${sel('br')}>Line break only (&lt;br&gt;)</option>
+                            <option value="8"${sel('8')}>8 px</option>
+                            <option value="12"${sel('12')}>12 px</option>
+                            <option value="16"${sel('16')}>16 px</option>
+                            <option value="24"${sel('24')}>24 px</option>
+                            <option value="32"${sel('32')}>32 px</option>
+                            <option value="48"${sel('48')}>48 px</option>
+                            <option value="64"${sel('64')}>64 px</option>
+                            <option value="96"${sel('96')}>96 px</option>
+                            <option value="128"${sel('128')}>128 px</option>
+                            <option value="200"${sel('200')}>200 px</option>
+                        </select>
+                        <input type="hidden" data-type value="spacer">
                     </div>
                 `;
             }
@@ -369,6 +403,7 @@
                     }
                 }
                 if (type === 'html') data.html = card.querySelector('[data-field="html"]').value;
+                if (type === 'spacer') data.size = card.querySelector('[data-field="spacer_size"]').value;
 
                 return { type, data };
             });
