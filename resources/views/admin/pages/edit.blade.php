@@ -78,9 +78,25 @@
         </form>
     </div>
 
+    <div id="mediaPickerBackdrop" class="media-picker-backdrop" onclick="if (event.target === this) closeMediaPicker()">
+        <div class="card media-picker-panel" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                <strong id="mediaPickerTitle">Choose an upload</strong>
+                <button type="button" onclick="closeMediaPicker()">Close</button>
+            </div>
+            <p class="muted" id="mediaPickerHint" style="margin:8px 0 0;">Click a thumbnail to use this image.</p>
+            <div id="mediaPickerGrid" class="media-picker-grid"></div>
+        </div>
+    </div>
+
     <script>
         const existingBlocks = @json(($currentVersion?->blocks ?? collect())->map(fn($b) => ['type' => $b->type, 'data' => $b->data])->values());
         const mediaIndexUrl = @json(route('admin.media.index'));
+        const mediaUrls = @json($mediaUrls);
+
+        let mediaPickerMode = 'image';
+        let mediaPickerTargetInput = null;
+        let mediaPickerCarouselTextarea = null;
 
         function escapeHtml(str) {
             return (str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
@@ -118,8 +134,11 @@
                             </div>
                         </div>
                         <label>Image URL</label>
-                        <div class="muted" style="margin:0 0 4px;">Paste a URL, pick a recent upload from the list, or <a href="${mediaIndexUrl}" target="_blank" rel="noopener">open Media</a> to upload and copy.</div>
-                        <input data-field="src" list="media-src-suggestions" value="${escapeHtml(data.src || '')}" placeholder="/storage/uploads/… or https://…">
+                        <div class="muted" style="margin:0 0 4px;">Paste a URL, pick a suggestion, use <strong>Choose…</strong>, or <a href="${mediaIndexUrl}" target="_blank" rel="noopener">open Media</a> to upload more.</div>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 10px;">
+                            <input data-field="src" list="media-src-suggestions" value="${escapeHtml(data.src || '')}" placeholder="/storage/uploads/… or https://…" style="flex:1; min-width:220px; margin:0;">
+                            <button type="button" onclick="openMediaPicker(this)">Choose…</button>
+                        </div>
                         <label>Alt</label>
                         <input data-field="alt" value="${escapeHtml(data.alt || '')}">
                         <label>Link (optional)</label>
@@ -142,7 +161,10 @@
                         </div>
                         <label>Interval ms</label>
                         <input data-field="interval_ms" value="${escapeHtml(String(data.interval_ms || 3500))}">
-                        <label>Images JSON (array of {src,alt,href})</label>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <label style="margin:0;">Images JSON (array of {src,alt,href})</label>
+                            <button type="button" onclick="openCarouselMediaPicker(this)">Add image from uploads…</button>
+                        </div>
                         <textarea data-field="images_json" placeholder='[{"src":"/img/a.jpg","alt":"A","href":""}]'>${escapeHtml(JSON.stringify(data.images || [], null, 2))}</textarea>
                         <input type="hidden" data-type value="carousel">
                     </div>
@@ -172,6 +194,107 @@
             el.innerHTML = blockTemplate(type, data);
             document.getElementById('blocks').appendChild(el.firstElementChild);
         }
+
+        function closeMediaPicker() {
+            const bd = document.getElementById('mediaPickerBackdrop');
+            if (bd) bd.classList.remove('show');
+            mediaPickerTargetInput = null;
+            mediaPickerCarouselTextarea = null;
+        }
+
+        function renderMediaPickerGrid() {
+            const grid = document.getElementById('mediaPickerGrid');
+            const title = document.getElementById('mediaPickerTitle');
+            const hint = document.getElementById('mediaPickerHint');
+            if (!grid) return;
+
+            if (title) {
+                title.textContent = mediaPickerMode === 'carousel' ? 'Add slide from uploads' : 'Choose an upload';
+            }
+            if (hint) {
+                hint.textContent = mediaPickerMode === 'carousel'
+                    ? 'Click a thumbnail to append { src, alt, href } to your carousel JSON.'
+                    : 'Click a thumbnail to fill the Image URL field.';
+            }
+
+            grid.innerHTML = '';
+            if (!mediaUrls.length) {
+                const p = document.createElement('p');
+                p.className = 'muted';
+                p.appendChild(document.createTextNode('No uploads yet. Open '));
+                const a = document.createElement('a');
+                a.href = mediaIndexUrl;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                a.textContent = 'Media';
+                p.appendChild(a);
+                p.appendChild(document.createTextNode(', upload files, then '));
+                const s = document.createElement('strong');
+                s.textContent = 'refresh this page';
+                p.appendChild(s);
+                p.appendChild(document.createTextNode('.'));
+                grid.appendChild(p);
+                return;
+            }
+
+            mediaUrls.forEach(function (url) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'media-picker-tile';
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = '';
+                btn.appendChild(img);
+                btn.addEventListener('click', function () {
+                    pickMediaUrl(url);
+                });
+                grid.appendChild(btn);
+            });
+        }
+
+        function openMediaPicker(btn) {
+            mediaPickerMode = 'image';
+            mediaPickerCarouselTextarea = null;
+            const card = btn.closest('.card');
+            mediaPickerTargetInput = card.querySelector('input[data-field="src"]');
+            renderMediaPickerGrid();
+            document.getElementById('mediaPickerBackdrop').classList.add('show');
+        }
+
+        function openCarouselMediaPicker(btn) {
+            mediaPickerMode = 'carousel';
+            mediaPickerTargetInput = null;
+            const card = btn.closest('.card');
+            mediaPickerCarouselTextarea = card.querySelector('textarea[data-field="images_json"]');
+            renderMediaPickerGrid();
+            document.getElementById('mediaPickerBackdrop').classList.add('show');
+        }
+
+        function pickMediaUrl(url) {
+            if (mediaPickerMode === 'carousel' && mediaPickerCarouselTextarea) {
+                let arr = [];
+                try {
+                    arr = JSON.parse(mediaPickerCarouselTextarea.value || '[]');
+                } catch (e) {
+                    arr = [];
+                }
+                if (!Array.isArray(arr)) arr = [];
+                arr.push({ src: url, alt: '', href: '' });
+                mediaPickerCarouselTextarea.value = JSON.stringify(arr, null, 2);
+                closeMediaPicker();
+                showAdminToast('Slide added to carousel JSON');
+                return;
+            }
+            if (mediaPickerTargetInput) {
+                mediaPickerTargetInput.value = url;
+                closeMediaPicker();
+                showAdminToast('Image URL set');
+            }
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeMediaPicker();
+        });
 
         function removeBlock(btn) {
             btn.closest('.card').remove();

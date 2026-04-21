@@ -25,6 +25,99 @@
         .pill { display: inline-block; padding: 2px 8px; border: 1px solid #ddd; border-radius: 999px; font-size: 12px; }
         a { color: #0b57d0; text-decoration: none; }
         a:hover { text-decoration: underline; }
+
+        .admin-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #111;
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            display: none;
+            z-index: 10001;
+            max-width: min(420px, calc(100vw - 32px));
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        }
+        .admin-toast.show { display: block; }
+
+        .media-lib-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+        }
+        .media-lib-tile {
+            position: relative;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            background: #fafafa;
+            padding: 0;
+            text-align: left;
+        }
+        .media-lib-tile img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+        }
+        .media-lib-tile .media-lib-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.55);
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            pointer-events: none;
+        }
+        .media-lib-tile:hover .media-lib-overlay,
+        .media-lib-tile:focus .media-lib-overlay { opacity: 1; }
+
+        .media-picker-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 9998;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .media-picker-backdrop.show { display: flex; }
+        .media-picker-panel {
+            max-width: 920px;
+            width: 100%;
+            max-height: 88vh;
+            overflow: auto;
+            margin: 0;
+        }
+        .media-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .media-picker-tile {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            padding: 0;
+            background: #fff;
+        }
+        .media-picker-tile img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -66,6 +159,42 @@
 
         {{ $slot }}
     </div>
+
+    <div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
+    <script>
+        function showAdminToast(message) {
+            const el = document.getElementById('admin-toast');
+            if (!el) return;
+            el.textContent = message;
+            el.classList.add('show');
+            clearTimeout(window.__adminToastTimer);
+            window.__adminToastTimer = setTimeout(function () {
+                el.classList.remove('show');
+            }, 2200);
+        }
+
+        async function copyTextToClipboard(text) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (e) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.left = '-9999px';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    return true;
+                } catch (e2) {
+                    return false;
+                }
+            }
+        }
+    </script>
 </body>
 </html>
 

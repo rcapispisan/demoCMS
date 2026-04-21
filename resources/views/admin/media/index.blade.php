@@ -15,7 +15,8 @@
         <div class="card">
             <h2>Last upload URL</h2>
             <label>Copy this into an image block “Image URL” field</label>
-            <input type="text" readonly value="{{ session('uploaded_url') }}" onclick="this.select()">
+            <input id="lastUploadedUrlInput" type="text" readonly value="{{ session('uploaded_url') }}" onclick="this.select()" style="margin-bottom:8px;">
+            <button type="button" onclick="copyUploadedUrl()">Copy URL</button>
         </div>
     @endif
 
@@ -24,19 +25,41 @@
         @if ($urls === [])
             <p class="muted">No files yet. Upload an image above.</p>
         @else
-            <p class="muted">Click a row to select the URL, or copy from the field.</p>
-            <div style="display:flex; flex-direction:column; gap:10px;">
+            <p class="muted">Hover a thumbnail to see <strong>Copy URL</strong>. Click the image to copy the link to your clipboard.</p>
+            <div class="media-lib-grid" id="mediaLibGrid">
                 @foreach ($urls as $url)
-                    <div class="card" style="margin:0;">
-                        <div style="display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;">
-                            <img src="{{ $url }}" alt="" style="max-width:120px; max-height:80px; object-fit:contain; border:1px solid #eee;">
-                            <div style="flex:1; min-width:200px;">
-                                <input type="text" readonly value="{{ $url }}" onclick="this.select()" style="margin:0;">
-                            </div>
-                        </div>
-                    </div>
+                    <button type="button" class="media-lib-tile" data-copy-url="{{ $url }}" title="Copy URL">
+                        <img src="{{ $url }}" alt="" loading="lazy">
+                        <span class="media-lib-overlay">Copy URL</span>
+                    </button>
                 @endforeach
             </div>
         @endif
     </div>
+
+    <script>
+        (function () {
+            const root = document.getElementById('mediaLibGrid');
+            if (!root) return;
+
+            root.querySelectorAll('[data-copy-url]').forEach(function (btn) {
+                btn.addEventListener('click', async function () {
+                    const url = btn.getAttribute('data-copy-url') || '';
+                    const ok = await copyTextToClipboard(url);
+                    if (ok) {
+                        showAdminToast('URL copied to clipboard');
+                    } else {
+                        showAdminToast('Could not copy — select the URL manually');
+                    }
+                });
+            });
+        })();
+
+        async function copyUploadedUrl() {
+            const input = document.getElementById('lastUploadedUrlInput');
+            if (!input) return;
+            const ok = await copyTextToClipboard(input.value);
+            showAdminToast(ok ? 'URL copied to clipboard' : 'Could not copy');
+        }
+    </script>
 </x-admin-layout>
