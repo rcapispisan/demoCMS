@@ -296,7 +296,7 @@
             max-width: 760px;
             margin-left: auto;
             margin-right: auto;
-            font-size: 16px;
+            font-size: 15px;
             line-height: 1.75;
             color: rgba(15, 23, 42, 0.88);
         }
@@ -317,7 +317,7 @@
 
         @media (max-width: 640px) {
             .block-paragraph,
-            .block-html { font-size: 15px; line-height: 1.7; }
+            .block-html { font-size: 14px; line-height: 1.7; }
         }
 
         .site-footer {
