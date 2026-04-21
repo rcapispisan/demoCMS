@@ -27,58 +27,78 @@
 
         .site-shell { min-height: 100vh; display: flex; flex-direction: column; }
 
-        /* Header gradient + particle tuning (see public/js/header-particles.js) */
+        /* Sliding diagonal stripes (tune on .site-header) */
         .site-header {
-            --header-bg-top: #050a14;
-            --header-bg-mid: #0a1a36;
-            --header-bg-bottom: #02060d;
-            --header-particle-r: 214;
-            --header-particle-g: 224;
-            --header-particle-b: 242;
-            --header-particle-spacing: 22;
-            --header-particle-max: 1400;
-            --header-particle-opacity-min: 0.042;
-            --header-particle-opacity-mid: 0.10;
-            --header-particle-opacity-bright: 0.20;
-            --header-particle-glow-boost: 0.48;
-            --header-particle-drift: 2.35;
-            --header-particle-shimmer: 0.52;
-            --header-particle-pulse-speed: 0.72;
-            --header-particle-glow-speed: 0.68;
-            --header-canvas-opacity: 0.88;
-            --header-particle-center-calm: 0.74;
-            --header-particle-center-width: 0.4;
-            --header-particle-center-y: 0.3;
+            --header-stripe-base: #0a101c;
+            --header-stripe-a: #141b26;
+            --header-stripe-b: #1e2a3c;
+            --header-stripe-c: #2a3850;
+            --header-stripe-opacity-1: 0.42;
+            --header-stripe-opacity-2: 0.36;
+            --header-stripe-opacity-3: 0.3;
+            --header-stripe-angle-1: -58deg;
+            --header-stripe-angle-2: -52deg;
+            --header-stripe-angle-3: -64deg;
+            --header-stripe-dur-1: 4s;
+            --header-stripe-dur-2: 5.2s;
+            --header-stripe-dur-3: 6.2s;
+            --header-stripe-slide: 22%;
 
             position: relative;
             overflow: hidden;
             color: var(--white);
-            background-color: var(--header-bg-bottom);
-            background-image:
-                radial-gradient(ellipse 120% 85% at 50% -35%, rgba(124, 156, 210, 0.14), transparent 52%),
-                radial-gradient(ellipse 80% 55% at 100% 0%, rgba(45, 80, 130, 0.22), transparent 45%),
-                radial-gradient(ellipse 70% 50% at 0% 100%, rgba(30, 55, 95, 0.18), transparent 50%),
-                linear-gradient(168deg, var(--header-bg-top) 0%, var(--header-bg-mid) 48%, var(--header-bg-bottom) 100%);
+            background-color: var(--header-stripe-base);
+            background-image: radial-gradient(ellipse 110% 70% at 50% -25%, rgba(90, 118, 160, 0.07), transparent 55%);
             background-repeat: no-repeat;
             border-bottom: 1px solid rgba(255,255,255,0.10);
         }
 
-        @media (max-width: 640px) {
-            .site-header {
-                --header-particle-max: 880;
-                --header-particle-spacing: 24;
-            }
-        }
-
-        .site-header__canvas {
+        .site-header__stripes {
             position: absolute;
             inset: 0;
-            width: 100%;
-            height: 100%;
-            display: block;
-            pointer-events: none;
             z-index: 0;
-            opacity: var(--header-canvas-opacity);
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .site-header__stripe {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -50%;
+            right: -50%;
+            opacity: var(--header-stripe-opacity-1);
+            animation: siteHeaderStripeSlide var(--header-stripe-dur-1) ease-in-out infinite alternate;
+            will-change: transform;
+        }
+
+        .site-header__stripe--1 {
+            background-image: linear-gradient(var(--header-stripe-angle-1), var(--header-stripe-a) 50%, var(--header-stripe-b) 50%);
+        }
+
+        .site-header__stripe--2 {
+            opacity: var(--header-stripe-opacity-2);
+            background-image: linear-gradient(var(--header-stripe-angle-2), var(--header-stripe-b) 50%, var(--header-stripe-c) 50%);
+            animation-duration: var(--header-stripe-dur-2);
+            animation-direction: alternate-reverse;
+        }
+
+        .site-header__stripe--3 {
+            opacity: var(--header-stripe-opacity-3);
+            background-image: linear-gradient(var(--header-stripe-angle-3), var(--header-stripe-c) 50%, var(--header-stripe-a) 50%);
+            animation-duration: var(--header-stripe-dur-3);
+        }
+
+        @keyframes siteHeaderStripeSlide {
+            0% { transform: translateX(calc(-1 * var(--header-stripe-slide))); }
+            100% { transform: translateX(var(--header-stripe-slide)); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .site-header__stripe {
+                animation: none;
+                transform: none;
+            }
         }
 
         .site-header__inner {
@@ -171,7 +191,11 @@
 <body>
     <div class="site-shell">
         <header class="site-header">
-            <canvas id="siteHeaderParticles" class="site-header__canvas" width="300" height="120" aria-hidden="true"></canvas>
+            <div class="site-header__stripes" aria-hidden="true">
+                <div class="site-header__stripe site-header__stripe--1"></div>
+                <div class="site-header__stripe site-header__stripe--2"></div>
+                <div class="site-header__stripe site-header__stripe--3"></div>
+            </div>
             <div class="site-header__inner">
                 <div class="brand" aria-label="Fajardo Law Offices">
                     <div class="brand__mark" aria-hidden="true" title="Logo placeholder (swap image later)">
@@ -225,7 +249,6 @@
             </div>
         </footer>
     </div>
-    <script src="{{ asset('js/header-particles.js') }}" defer></script>
 </body>
 </html>
 
