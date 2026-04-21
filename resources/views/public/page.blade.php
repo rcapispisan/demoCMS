@@ -3,7 +3,7 @@
     /** @var \App\Models\PageVersion $version */
 @endphp
 
-<x-public-layout :title="$version->display_title ?: $version->title" :navPages="$navPages">
+<x-public-layout :title="$version->display_title ?: $version->title" :navPages="$navPages" :currentNavSlug="$page->slug">
     <h1>{{ $version->display_title ?: $version->title }}</h1>
 
     {{-- Template body supports a single [[content]] slot for now --}}

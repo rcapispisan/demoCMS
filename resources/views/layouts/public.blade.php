@@ -51,6 +51,13 @@
             /* Horizontal slide distance (was 22%; −30% ≈ 15.4%) */
             --header-stripe-slide: 15.4%;
 
+            /* Subtle 3D extrusion (title / subtitle / logo) — down + slight right */
+            --brand-3d-face: #ffffff;
+            --brand-3d-side-a: rgba(188, 202, 222, 0.95);
+            --brand-3d-side-b: rgba(150, 170, 198, 0.88);
+            --brand-3d-side-c: rgba(118, 142, 172, 0.72);
+            --brand-3d-drop: rgba(0, 8, 22, 0.42);
+
             position: relative;
             overflow: hidden;
             color: var(--white);
@@ -137,14 +144,28 @@
             width: 54px;
             height: 54px;
             border-radius: 999px;
-            background: rgba(255,255,255,0.92);
+            background: rgba(255,255,255,0.94);
             display: grid;
             place-items: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            box-shadow:
+                1px 2px 0 rgba(170, 188, 210, 0.45),
+                2px 4px 0 rgba(140, 162, 190, 0.28),
+                4px 7px 0 rgba(105, 128, 158, 0.18),
+                6px 10px 18px var(--brand-3d-drop),
+                inset 0 1px 0 rgba(255,255,255,0.75);
         }
 
         .brand__mark svg { width: 30px; height: 30px; color: #0b1f3d; }
         .brand__logo { width: 100%; height: 100%; object-fit: contain; border-radius: 999px; display: block; }
+
+        .brand__mark:not(.brand__mark--placeholder) .brand__logo,
+        .brand__mark:not(.brand__mark--placeholder) svg {
+            filter:
+                drop-shadow(1px 1px 0 rgba(175, 192, 215, 0.55))
+                drop-shadow(2px 2px 0 rgba(145, 165, 192, 0.4))
+                drop-shadow(3px 4px 2px rgba(110, 132, 162, 0.28))
+                drop-shadow(4px 6px 10px rgba(0, 8, 20, 0.32));
+        }
 
         .brand__mark--placeholder {
             background: rgba(255,255,255,0.08);
@@ -163,12 +184,36 @@
         }
 
         .brand__text { text-align: left; }
-        .brand__name { font-size: 34px; letter-spacing: 0.06em; font-weight: 800; line-height: 1; }
-        .brand__sub { margin-top: 10px; font-size: 12px; letter-spacing: 0.10em; text-transform: uppercase; opacity: 0.92; }
-        .brand__rule { margin-top: 10px; height: 1px; background: rgba(255,255,255,0.55); max-width: 760px; }
-
+        .brand__name {
+            font-size: 34px;
+            letter-spacing: 0.08em;
+            font-weight: 800;
+            line-height: 1.05;
+            color: var(--brand-3d-face);
+            text-shadow:
+                1px 1px 0 var(--brand-3d-side-a),
+                2px 2px 0 var(--brand-3d-side-b),
+                3px 3px 0 var(--brand-3d-side-b),
+                4px 4px 0 var(--brand-3d-side-c),
+                5px 5px 0 rgba(100, 124, 154, 0.55),
+                6px 7px 14px var(--brand-3d-drop),
+                0 0 1px rgba(0, 0, 0, 0.12);
+        }
+        .brand__sub {
+            margin-top: 10px;
+            font-size: 11px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-weight: 650;
+            color: var(--brand-3d-face);
+            text-shadow:
+                1px 1px 0 var(--brand-3d-side-a),
+                2px 2px 0 var(--brand-3d-side-b),
+                3px 4px 10px var(--brand-3d-drop),
+                0 0 1px rgba(0, 0, 0, 0.1);
+        }
         .primary-nav {
-            margin-top: 18px;
+            margin-top: 22px;
             display: flex;
             flex-wrap: wrap;
             gap: 18px;
@@ -181,10 +226,24 @@
             text-decoration: none;
             padding: 8px 10px;
             border-radius: 999px;
-            color: rgba(255,255,255,0.92);
+            color: rgba(255, 255, 255, 0.5);
+            transition: background 0.15s ease, color 0.15s ease;
         }
 
-        .primary-nav a:hover { background: rgba(255,255,255,0.10); }
+        .primary-nav a:hover {
+            background: rgba(255, 255, 255, 0.10);
+            color: rgba(255, 255, 255, 0.94);
+        }
+
+        .primary-nav a.is-active {
+            background: rgba(255, 255, 255, 0.10);
+            color: rgba(255, 255, 255, 0.96);
+        }
+
+        .primary-nav a.is-active:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
 
         .site-main { flex: 1; }
         .content { max-width: 1120px; margin: 0 auto; padding: 22px 18px 40px; }
@@ -283,11 +342,15 @@
                 @if ($headerBottom !== '')
                     <p class="header-tagline header-tagline--bottom">{!! nl2br(e($headerBottom)) !!}</p>
                 @endif
-                <div class="brand__rule" style="margin-left:auto;margin-right:auto;"></div>
 
+                @php $activeNavSlug = $currentNavSlug ?? null; @endphp
                 <nav class="primary-nav" aria-label="Primary">
                     @foreach ($navPages as $navPage)
-                        <a href="{{ $navPage->slug === 'home' ? route('public.home') : route('public.page.slug', ['slug' => $navPage->slug]) }}">{{ $navPage->title }}</a>
+                        @php
+                            $navHref = $navPage->slug === 'home' ? route('public.home') : route('public.page.slug', ['slug' => $navPage->slug]);
+                            $navActive = $activeNavSlug !== null && $activeNavSlug === $navPage->slug;
+                        @endphp
+                        <a href="{{ $navHref }}" class="{{ $navActive ? 'is-active' : '' }}" @if ($navActive) aria-current="page" @endif>{{ $navPage->title }}</a>
                     @endforeach
                 </nav>
             </div>
