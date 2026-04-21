@@ -225,18 +225,19 @@
         .content { max-width: 1120px; margin: 0 auto; padding: 22px 18px 40px; }
 
         /* Universal typography for raw HTML (pages, bios, html blocks) */
-        .content h1 {
+        /* Keep the big page title, but don't override headings inside block HTML */
+        .content > h1 {
             margin: 0 0 16px;
             font-size: 34px;
             line-height: 1.15;
             letter-spacing: -0.01em;
         }
-        .content h2 {
+        .content > h2 {
             margin: 20px 0 10px;
             font-size: 20px;
             line-height: 1.25;
         }
-        .content h3 {
+        .content > h3 {
             margin: 16px 0 8px;
             font-size: 16px;
             line-height: 1.3;
@@ -304,6 +305,25 @@
         .block-html h1, .block-html h2, .block-html h3,
         .block-html p, .block-html ul, .block-html ol, .block-html li {
             color: inherit;
+        }
+        .block-html h1 {
+            margin: 0 0 10px;
+            font-size: 22px;
+            line-height: 1.18;
+            letter-spacing: 0.01em;
+        }
+        .block-html h2 {
+            margin: 16px 0 8px;
+            font-size: 16px;
+            line-height: 1.22;
+            letter-spacing: 0.02em;
+        }
+        .block-html h3 {
+            margin: 0 0 12px;
+            font-size: 14px;
+            line-height: 1.3;
+            color: var(--muted);
+            font-weight: 650;
         }
         .block-image,
         .block-carousel,
