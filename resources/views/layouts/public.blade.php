@@ -79,8 +79,9 @@
             will-change: transform;
         }
 
+        /* Lighter stop first along each diagonal, then darker */
         .site-header__stripe--1 {
-            background-image: linear-gradient(var(--header-stripe-angle-1), var(--header-stripe-a) 50%, var(--header-stripe-b) 50%);
+            background-image: linear-gradient(var(--header-stripe-angle-1), var(--header-stripe-b) 50%, var(--header-stripe-a) 50%);
         }
 
         .site-header__stripe--2 {
@@ -92,7 +93,7 @@
 
         .site-header__stripe--3 {
             opacity: var(--header-stripe-opacity-3);
-            background-image: linear-gradient(var(--header-stripe-angle-3), var(--header-stripe-c) 50%, var(--header-stripe-d) 50%);
+            background-image: linear-gradient(var(--header-stripe-angle-3), var(--header-stripe-d) 50%, var(--header-stripe-c) 50%);
             animation-duration: var(--header-stripe-dur-3);
         }
 
