@@ -204,7 +204,7 @@
                 &nbsp;|&nbsp;
                 <a href="{{ route('admin.media.index') }}">Media</a>
                 &nbsp;|&nbsp;
-                <a href="{{ route('admin.users.invite') }}">Invite user</a>
+                <a href="{{ route('admin.users.index') }}">Users</a>
                 &nbsp;|&nbsp;
                 <a href="{{ route('admin.logs.index') }}">Logs</a>
                 &nbsp;|&nbsp;
