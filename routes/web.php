@@ -39,6 +39,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
 
     Route::get('/media', [MediaController::class, 'index'])->name('admin.media.index');
     Route::post('/media', [MediaController::class, 'store'])->name('admin.media.store');
+    Route::post('/media/delete', [MediaController::class, 'destroy'])->name('admin.media.destroy');
 });
 
 Route::get('/', function () {

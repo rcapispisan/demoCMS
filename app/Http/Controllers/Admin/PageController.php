@@ -65,7 +65,7 @@ class PageController extends Controller
             'page' => $page,
             'currentVersion' => $page->currentVersion,
             'versions' => $page->versions,
-            'mediaUrls' => MediaController::recentPublicUrls(60),
+            'mediaItems' => MediaController::recentItems(60),
         ]);
     }
 

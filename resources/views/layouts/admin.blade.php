@@ -80,6 +80,44 @@
         .media-lib-tile:hover .media-lib-overlay,
         .media-lib-tile:focus .media-lib-overlay { opacity: 1; }
 
+        .media-lib-item { min-width: 0; }
+        .media-lib-meta {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11px;
+            line-height: 1.35;
+            margin-top: 2px;
+        }
+        .media-lib-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+            min-width: 0;
+            font-family: ui-monospace, Menlo, monospace;
+            color: #333;
+        }
+        .media-lib-delete-form { margin: 0; flex-shrink: 0; }
+        .btn-link-danger {
+            background: none;
+            border: none;
+            color: #b00020;
+            padding: 0;
+            margin: 0;
+            font-size: 11px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .btn-link-danger:hover { color: #800018; }
+        .media-lib-search {
+            width: 100%;
+            max-width: 480px;
+            margin: 8px 0 14px;
+            box-sizing: border-box;
+        }
+
         .media-picker-backdrop {
             display: none;
             position: fixed;
@@ -97,6 +135,22 @@
             max-height: 88vh;
             overflow: auto;
             margin: 0;
+            background: #f4f4f6;
+            border: 1px solid #d8d8dc;
+            border-radius: 10px;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
+        }
+        .media-picker-search {
+            width: 100%;
+            max-width: 420px;
+            margin-top: 12px;
+            box-sizing: border-box;
+        }
+        .media-picker-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
         }
         .media-picker-grid {
             display: grid;

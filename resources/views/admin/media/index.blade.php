@@ -7,6 +7,8 @@
             @csrf
             <label>Choose file</label>
             <input type="file" name="file" accept="image/*,.svg" required>
+            <label>Save as (optional, no extension)</label>
+            <input type="text" name="optional_basename" maxlength="120" placeholder="e.g. hero-banner — if taken, a random suffix is added">
             <button type="submit">Upload</button>
         </form>
     </div>
@@ -22,16 +24,28 @@
 
     <div class="card">
         <h2>Recent uploads</h2>
-        @if ($urls === [])
+        @if ($items === [])
             <p class="muted">No files yet. Upload an image above.</p>
         @else
-            <p class="muted">Hover a thumbnail to see <strong>Copy URL</strong>. Click the image to copy the link to your clipboard.</p>
+            <p class="muted">Filter by filename. Hover a thumbnail for <strong>Copy URL</strong>. Click the image to copy the link. Use <strong>Delete</strong> to remove a file from the server.</p>
+            <label for="mediaLibSearch" class="muted" style="display:block; margin-bottom:4px;">Search</label>
+            <input type="search" id="mediaLibSearch" class="media-lib-search" placeholder="e.g. logo — matches logo, logo123, my-logoxyz…" autocomplete="off">
             <div class="media-lib-grid" id="mediaLibGrid">
-                @foreach ($urls as $url)
-                    <button type="button" class="media-lib-tile" data-copy-url="{{ $url }}" title="Copy URL">
-                        <img src="{{ $url }}" alt="" loading="lazy">
-                        <span class="media-lib-overlay">Copy URL</span>
-                    </button>
+                @foreach ($items as $item)
+                    <div class="media-lib-item" data-filter="{{ strtolower($item['basename']) }}">
+                        <button type="button" class="media-lib-tile" data-copy-url="{{ $item['url'] }}" title="Copy URL">
+                            <img src="{{ $item['url'] }}" alt="" loading="lazy">
+                            <span class="media-lib-overlay">Copy URL</span>
+                        </button>
+                        <div class="media-lib-meta">
+                            <span class="media-lib-name" title="{{ $item['basename'] }}">{{ $item['basename'] }}</span>
+                            <form method="post" action="{{ route('admin.media.destroy') }}" class="media-lib-delete-form" onsubmit="return confirm('Delete {{ e($item['basename']) }} from the server?');">
+                                @csrf
+                                <input type="hidden" name="path" value="{{ $item['path'] }}">
+                                <button type="submit" class="btn-link-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
                 @endforeach
             </div>
         @endif
@@ -53,6 +67,17 @@
                     }
                 });
             });
+
+            const search = document.getElementById('mediaLibSearch');
+            if (search) {
+                search.addEventListener('input', function () {
+                    const q = (search.value || '').trim().toLowerCase();
+                    root.querySelectorAll('.media-lib-item').forEach(function (el) {
+                        const f = (el.getAttribute('data-filter') || '').toLowerCase();
+                        el.style.display = !q || f.includes(q) ? '' : 'none';
+                    });
+                });
+            }
         })();
 
         async function copyUploadedUrl() {

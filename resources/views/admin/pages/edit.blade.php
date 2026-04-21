@@ -1,8 +1,9 @@
 @php
     /** @var \App\Models\Page $page */
     /** @var \App\Models\PageVersion|null $currentVersion */
-    /** @var list<string> $mediaUrls */
-    $mediaUrls = $mediaUrls ?? [];
+    /** @var list<array{path: string, url: string, basename: string}> $mediaItems */
+    $mediaItems = $mediaItems ?? [];
+    $mediaUrls = collect($mediaItems)->pluck('url')->values()->all();
 @endphp
 
 <x-admin-layout :title="'Edit: ' . $page->title">
@@ -85,6 +86,8 @@
                 <button type="button" onclick="closeMediaPicker()">Close</button>
             </div>
             <p class="muted" id="mediaPickerHint" style="margin:8px 0 0;">Click a thumbnail to use this image.</p>
+            <label for="mediaPickerSearch" class="muted" style="display:block; margin-top:10px;">Filter by filename</label>
+            <input type="search" id="mediaPickerSearch" class="media-picker-search" placeholder="e.g. logo" autocomplete="off">
             <div id="mediaPickerGrid" class="media-picker-grid"></div>
         </div>
     </div>
@@ -93,6 +96,7 @@
         const existingBlocks = @json(($currentVersion?->blocks ?? collect())->map(fn($b) => ['type' => $b->type, 'data' => $b->data])->values());
         const mediaIndexUrl = @json(route('admin.media.index'));
         const mediaUrls = @json($mediaUrls);
+        const mediaItems = @json($mediaItems);
 
         let mediaPickerMode = 'image';
         let mediaPickerTargetInput = null;
@@ -202,23 +206,35 @@
             mediaPickerCarouselTextarea = null;
         }
 
+        function filterMediaPicker() {
+            const el = document.getElementById('mediaPickerSearch');
+            const q = (el && el.value || '').trim().toLowerCase();
+            document.querySelectorAll('#mediaPickerGrid .media-picker-item').forEach(function (node) {
+                const f = (node.getAttribute('data-filter') || '').toLowerCase();
+                node.style.display = !q || f.includes(q) ? '' : 'none';
+            });
+        }
+
         function renderMediaPickerGrid() {
             const grid = document.getElementById('mediaPickerGrid');
             const title = document.getElementById('mediaPickerTitle');
             const hint = document.getElementById('mediaPickerHint');
+            const searchEl = document.getElementById('mediaPickerSearch');
             if (!grid) return;
+
+            if (searchEl) searchEl.value = '';
 
             if (title) {
                 title.textContent = mediaPickerMode === 'carousel' ? 'Add slide from uploads' : 'Choose an upload';
             }
             if (hint) {
                 hint.textContent = mediaPickerMode === 'carousel'
-                    ? 'Click a thumbnail to append { src, alt, href } to your carousel JSON.'
-                    : 'Click a thumbnail to fill the Image URL field.';
+                    ? 'Paste a URL, pick a suggestion, use Choose…, or open Media to upload more. Click a thumbnail to append { src, alt, href } to your carousel JSON. Use the search box to filter by filename.'
+                    : 'Paste a URL, pick a suggestion, use Choose…, or open Media to upload more. Click a thumbnail to fill the Image URL field. Use the search box to filter by filename.';
             }
 
             grid.innerHTML = '';
-            if (!mediaUrls.length) {
+            if (!mediaItems.length) {
                 const p = document.createElement('p');
                 p.className = 'muted';
                 p.appendChild(document.createTextNode('No uploads yet. Open '));
@@ -237,18 +253,24 @@
                 return;
             }
 
-            mediaUrls.forEach(function (url) {
+            mediaItems.forEach(function (item) {
+                const wrap = document.createElement('div');
+                wrap.className = 'media-picker-item';
+                const bn = (item.basename || '').toString();
+                wrap.setAttribute('data-filter', bn.toLowerCase());
+
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'media-picker-tile';
                 const img = document.createElement('img');
-                img.src = url;
+                img.src = item.url;
                 img.alt = '';
                 btn.appendChild(img);
                 btn.addEventListener('click', function () {
-                    pickMediaUrl(url);
+                    pickMediaUrl(item.url);
                 });
-                grid.appendChild(btn);
+                wrap.appendChild(btn);
+                grid.appendChild(wrap);
             });
         }
 
@@ -295,6 +317,8 @@
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') closeMediaPicker();
         });
+
+        document.getElementById('mediaPickerSearch')?.addEventListener('input', filterMediaPicker);
 
         function removeBlock(btn) {
             btn.closest('.card').remove();
