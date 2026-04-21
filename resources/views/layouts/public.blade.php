@@ -409,7 +409,7 @@
         }
         .lawyer-dialog__chrome {
             position: relative;
-            padding: 44px 20px 22px;
+            padding: 40px 18px 18px;
         }
         .lawyer-dialog__close {
             position: absolute;
@@ -433,14 +433,37 @@
         .lawyer-dialog__body {
             max-height: min(72vh, 560px);
             overflow-y: auto;
-            font-size: 15px;
-            line-height: 1.6;
+            font-size: 14px;
+            line-height: 1.5;
             text-align: left;
         }
-        .lawyer-dialog__body p { margin: 0 0 0.75em; }
+        /* If .blocks is present, don't force the page-block flex layout inside dialogs */
+        .lawyer-dialog__body.blocks { display: block; gap: 0; }
+
+        .lawyer-dialog__body h1 {
+            margin: 0 0 10px;
+            font-size: 22px;
+            line-height: 1.18;
+            letter-spacing: 0.01em;
+        }
+        .lawyer-dialog__body h2 {
+            margin: 16px 0 8px;
+            font-size: 16px;
+            line-height: 1.22;
+            letter-spacing: 0.02em;
+        }
+        .lawyer-dialog__body h3 {
+            margin: 0 0 12px;
+            font-size: 14px;
+            line-height: 1.3;
+            color: var(--muted);
+            font-weight: 600;
+        }
+        .lawyer-dialog__body p { margin: 0 0 0.65em; }
         .lawyer-dialog__body p:last-child { margin-bottom: 0; }
         .lawyer-dialog__body ul,
-        .lawyer-dialog__body ol { margin: 0.5em 0 0.75em; padding-left: 1.25em; }
+        .lawyer-dialog__body ol { margin: 0.35em 0 0.7em; padding-left: 1.1em; }
+        .lawyer-dialog__body li { margin: 0.25em 0; }
         .lawyer-dialog__body a { color: #1d4ed8; text-decoration: underline; }
         .lawyer-dialog__body img { max-width: 100%; height: auto; }
 
