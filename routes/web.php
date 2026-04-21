@@ -6,6 +6,7 @@ use App\Models\Page;
 use App\Http\Controllers\Admin\InvitationController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
+use App\Http\Controllers\Admin\SiteLayoutController;
 use App\Http\Controllers\Auth\AcceptInvitationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
@@ -40,6 +41,11 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/media', [MediaController::class, 'index'])->name('admin.media.index');
     Route::post('/media', [MediaController::class, 'store'])->name('admin.media.store');
     Route::post('/media/delete', [MediaController::class, 'destroy'])->name('admin.media.destroy');
+
+    Route::get('/site/header', [SiteLayoutController::class, 'editHeader'])->name('admin.site.header');
+    Route::post('/site/header', [SiteLayoutController::class, 'updateHeader'])->name('admin.site.header.update');
+    Route::get('/site/footer', [SiteLayoutController::class, 'editFooter'])->name('admin.site.footer');
+    Route::post('/site/footer', [SiteLayoutController::class, 'updateFooter'])->name('admin.site.footer.update');
 });
 
 Route::get('/', function () {

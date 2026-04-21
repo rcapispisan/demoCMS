@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\SiteSetting;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +22,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        View::composer('layouts.public', function ($view): void {
+            if (! Schema::hasTable('site_settings')) {
+                $view->with('siteSettings', new SiteSetting([
+                    'footer_column_layout' => 'all',
+                    'footer_alignment' => 'left',
+                ]));
+
+                return;
+            }
+
+            $view->with('siteSettings', SiteSetting::current());
+        });
     }
 }

@@ -196,6 +196,10 @@
             <div>
                 <a href="{{ route('admin.pages.index') }}">Pages</a>
                 &nbsp;|&nbsp;
+                <a href="{{ route('admin.site.header') }}">Header</a>
+                &nbsp;|&nbsp;
+                <a href="{{ route('admin.site.footer') }}">Footer</a>
+                &nbsp;|&nbsp;
                 <a href="{{ route('admin.media.index') }}">Media</a>
                 &nbsp;|&nbsp;
                 <a href="{{ route('admin.users.invite') }}">Invite user</a>

@@ -180,8 +180,26 @@
             border-top: 1px solid rgba(255,255,255,0.10);
         }
 
-        .site-footer__inner { max-width: 1120px; margin: 0 auto; padding: 28px 18px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 22px; }
-        @media (max-width: 860px) { .site-footer__inner { grid-template-columns: 1fr; } }
+        .site-footer__inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 28px 18px;
+            display: grid;
+            gap: 22px;
+        }
+        .site-footer__inner--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .site-footer__inner--cols-1 { grid-template-columns: minmax(0, 1fr); max-width: 720px; }
+        .site-footer__inner--align-left { justify-items: start; text-align: left; }
+        .site-footer__inner--align-center { justify-items: center; text-align: center; }
+        .site-footer__inner--align-right { justify-items: end; text-align: right; }
+        .site-footer__col { min-width: 0; }
+        @media (max-width: 860px) {
+            .site-footer__inner--cols-3 { grid-template-columns: 1fr; }
+        }
+
+        .header-tagline { font-size: 13px; letter-spacing: 0.06em; color: rgba(255,255,255,0.82); max-width: 720px; margin-left: auto; margin-right: auto; }
+        .header-tagline--top { margin-bottom: 12px; }
+        .header-tagline--bottom { margin-top: 10px; margin-bottom: 4px; }
 
         .footer-title { font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; margin: 0 0 10px; }
         .footer-heading { margin: 0 0 10px; font-size: 20px; font-weight: 750; }
@@ -213,9 +231,14 @@
                 <div class="site-header__stripe site-header__stripe--4"></div>
             </div>
             <div class="site-header__inner">
+                @if (! empty(trim($siteSettings->header_top_text ?? '')))
+                    <p class="header-tagline header-tagline--top">{!! nl2br(e($siteSettings->header_top_text)) !!}</p>
+                @endif
                 <div class="brand" aria-label="Fajardo Law Offices">
-                    <div class="brand__mark" aria-hidden="true" title="Logo placeholder (swap image later)">
-                        @if (file_exists(public_path('logo.png')))
+                    <div class="brand__mark" aria-hidden="true" title="Logo">
+                        @if ($siteSettings->header_logo_path ?? null)
+                            <img class="brand__logo" src="{{ $siteSettings->headerLogoPublicUrl() }}" alt="Fajardo Law Offices logo">
+                        @elseif (file_exists(public_path('logo.png')))
                             <img class="brand__logo" src="/logo.png" alt="Fajardo Law Offices logo">
                         @else
                             <svg viewBox="0 0 24 24" fill="none">
@@ -230,6 +253,9 @@
                         <div class="brand__sub">Fajardo Law Offices</div>
                     </div>
                 </div>
+                @if (! empty(trim($siteSettings->header_bottom_text ?? '')))
+                    <p class="header-tagline header-tagline--bottom">{!! nl2br(e($siteSettings->header_bottom_text)) !!}</p>
+                @endif
                 <div class="brand__rule" style="margin-left:auto;margin-right:auto;"></div>
 
                 <nav class="primary-nav" aria-label="Primary">
@@ -246,22 +272,31 @@
             </div>
         </main>
 
+        @php
+            $footerLayout = $siteSettings->footer_column_layout ?? 'all';
+            $footerAlign = in_array($siteSettings->footer_alignment ?? 'left', ['left', 'center', 'right'], true)
+                ? $siteSettings->footer_alignment
+                : 'left';
+            $footerInnerClass = 'site-footer__inner site-footer__inner--align-' . $footerAlign;
+            $footerInnerClass .= $footerLayout === 'all' ? ' site-footer__inner--cols-3' : ' site-footer__inner--cols-1';
+        @endphp
         <footer class="site-footer">
-            <div class="site-footer__inner">
-                <section>
-                    <p class="footer-title">Contact</p>
-                    <h2 class="footer-heading">Fajardo Law Offices</h2>
-                    <p class="footer-muted">Update these details anytime (text-only for now).</p>
-                </section>
-                <section>
-                    <p class="footer-title">Get in touch</p>
-                    <ul class="contact-list">
-                        <li><strong>Phone:</strong> (000) 000-0000</li>
-                        <li><strong>Email:</strong> office@fajardolawoffices.com</li>
-                        <li><strong>Address:</strong> Your office address line 1<br>City, Province / Region</li>
-                        <li><strong>Hours:</strong> Monday–Friday, 9:00am–5:00pm</li>
-                    </ul>
-                </section>
+            <div class="{{ $footerInnerClass }}">
+                @if (in_array($footerLayout, ['1', '2', '3'], true))
+                    <section class="site-footer__col">
+                        @if ($footerLayout === '1')
+                            {!! $siteSettings->footer_column_1 ?? '' !!}
+                        @elseif ($footerLayout === '2')
+                            {!! $siteSettings->footer_column_2 ?? '' !!}
+                        @else
+                            {!! $siteSettings->footer_column_3 ?? '' !!}
+                        @endif
+                    </section>
+                @else
+                    <section class="site-footer__col">{!! $siteSettings->footer_column_1 ?? '' !!}</section>
+                    <section class="site-footer__col">{!! $siteSettings->footer_column_2 ?? '' !!}</section>
+                    <section class="site-footer__col">{!! $siteSettings->footer_column_3 ?? '' !!}</section>
+                @endif
             </div>
         </footer>
     </div>
