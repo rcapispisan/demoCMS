@@ -166,30 +166,27 @@
 
         /* Subtle 3D extrude — typography only (logo unchanged) */
         .brand__name {
-            color: #ffffff;
+            /* Slightly darker white to reduce glare */
+            color: rgba(255, 255, 255, 0.92);
             font-weight: 800;
             letter-spacing: 2px;
             text-transform: none;
             font-size: 34px;
             line-height: 1.05;
             text-shadow:
-                1px 1px 0 #d9d9d9,
-                2px 2px 0 #c8c8c8,
-                3px 3px 0 #b5b5b5,
-                4px 4px 0 #9d9d9d,
-                5px 5px 0 #7d7d7d,
-                6px 6px 10px rgba(0, 0, 0, 0.30);
+                1px 1px 0 #b8b8b8,
+                2px 2px 0 #8e8e8e,
+                3px 3px 10px rgba(0, 0, 0, 0.26);
         }
         .brand__sub {
-            color: #ffffff;
+            color: rgba(255, 255, 255, 0.9);
             letter-spacing: 6px;
             text-transform: none;
             margin-top: 10px;
             font-size: 11px;
             text-shadow:
-                1px 1px 0 #cfcfcf,
-                2px 2px 0 #a8a8a8,
-                3px 3px 6px rgba(0, 0, 0, 0.25);
+                1px 1px 0 #9b9b9b,
+                2px 2px 6px rgba(0, 0, 0, 0.22);
         }
         .primary-nav {
             margin-top: 22px;
@@ -226,6 +223,70 @@
 
         .site-main { flex: 1; }
         .content { max-width: 1120px; margin: 0 auto; padding: 22px 18px 40px; }
+
+        /* Universal typography for raw HTML (pages, bios, html blocks) */
+        .content h1 {
+            margin: 0 0 16px;
+            font-size: 34px;
+            line-height: 1.15;
+            letter-spacing: -0.01em;
+        }
+        .content h2 {
+            margin: 20px 0 10px;
+            font-size: 20px;
+            line-height: 1.25;
+        }
+        .content h3 {
+            margin: 16px 0 8px;
+            font-size: 16px;
+            line-height: 1.3;
+            color: var(--muted);
+            font-weight: 650;
+        }
+        .content p {
+            margin: 0 0 0.85em;
+        }
+        .content ul,
+        .content ol {
+            margin: 0.35em 0 0.9em;
+            padding-left: 1.25em;
+        }
+        .content li {
+            margin: 0.32em 0;
+        }
+        .content hr {
+            border: 0;
+            border-top: 1px solid rgba(15, 23, 42, 0.12);
+            margin: 18px 0;
+        }
+        .content blockquote {
+            margin: 1em 0;
+            padding: 10px 12px;
+            border-left: 3px solid rgba(15, 23, 42, 0.25);
+            background: rgba(15, 23, 42, 0.03);
+            color: rgba(15, 23, 42, 0.85);
+        }
+        .content code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 0.95em;
+            background: rgba(15, 23, 42, 0.06);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            padding: 0.12em 0.32em;
+            border-radius: 6px;
+        }
+        .content pre {
+            overflow: auto;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.06);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+        .content pre code {
+            background: transparent;
+            border: 0;
+            padding: 0;
+        }
+        .content img { max-width: 100%; height: auto; }
 
         .site-footer {
             margin-top: auto;
