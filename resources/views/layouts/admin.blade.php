@@ -12,6 +12,7 @@
         .topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
         .card { border: 1px solid #ddd; padding: 12px; border-radius: 6px; margin: 12px 0; }
         input, textarea, select { width: 100%; max-width: 100%; padding: 8px; margin: 4px 0 10px; }
+        input[type="file"] { width: auto; max-width: 100%; padding: 6px 0; margin: 4px 0 10px; }
         input[type="checkbox"] { width: auto; padding: 0; margin: 0; vertical-align: middle; }
         label:has(input[type="checkbox"]) { display: inline-flex; align-items: center; gap: 8px; }
         textarea { min-height: 90px; }
@@ -35,6 +36,8 @@
             </div>
             <div>
                 <a href="{{ route('admin.pages.index') }}">Pages</a>
+                &nbsp;|&nbsp;
+                <a href="{{ route('admin.media.index') }}">Media</a>
                 &nbsp;|&nbsp;
                 <a href="{{ route('admin.users.invite') }}">Invite user</a>
                 &nbsp;|&nbsp;

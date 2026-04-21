@@ -62,6 +62,7 @@
         }
 
         .brand__mark svg { width: 30px; height: 30px; color: #0b1f3d; }
+        .brand__logo { width: 100%; height: 100%; object-fit: contain; border-radius: 999px; display: block; }
 
         .brand__text { text-align: left; }
         .brand__name { font-size: 34px; letter-spacing: 0.06em; font-weight: 800; line-height: 1; }
@@ -123,11 +124,15 @@
             <div class="site-header__inner">
                 <div class="brand" aria-label="Fajardo Law Offices">
                     <div class="brand__mark" aria-hidden="true" title="Logo placeholder (swap image later)">
-                        <svg viewBox="0 0 24 24" fill="none">
-                            <path d="M12 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M8 21h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M9 7h6M9 11h6M9 15h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
+                        @if (file_exists(public_path('logo.png')))
+                            <img class="brand__logo" src="/logo.png" alt="Fajardo Law Offices logo">
+                        @else
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M12 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M8 21h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M9 7h6M9 11h6M9 15h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        @endif
                     </div>
                     <div class="brand__text">
                         <div class="brand__name">FAJARDO LAW</div>

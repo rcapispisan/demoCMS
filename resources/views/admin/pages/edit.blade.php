@@ -1,6 +1,8 @@
 @php
     /** @var \App\Models\Page $page */
     /** @var \App\Models\PageVersion|null $currentVersion */
+    /** @var list<string> $mediaUrls */
+    $mediaUrls = $mediaUrls ?? [];
 @endphp
 
 <x-admin-layout :title="'Edit: ' . $page->title">
@@ -12,6 +14,12 @@
         <h2>Save new version (no edit/delete; every save is a new version)</h2>
         <form method="post" action="{{ route('admin.pages.versions.store', $page) }}" id="pageForm">
             @csrf
+
+            <datalist id="media-src-suggestions">
+                @foreach ($mediaUrls as $u)
+                    <option value="{{ $u }}"></option>
+                @endforeach
+            </datalist>
 
             <div class="row">
                 <div>
@@ -72,6 +80,7 @@
 
     <script>
         const existingBlocks = @json(($currentVersion?->blocks ?? collect())->map(fn($b) => ['type' => $b->type, 'data' => $b->data])->values());
+        const mediaIndexUrl = @json(route('admin.media.index'));
 
         function escapeHtml(str) {
             return (str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
@@ -109,7 +118,8 @@
                             </div>
                         </div>
                         <label>Image URL</label>
-                        <input data-field="src" value="${escapeHtml(data.src || '')}" placeholder="/storage/img.jpg or https://...">
+                        <div class="muted" style="margin:0 0 4px;">Paste a URL, pick a recent upload from the list, or <a href="${mediaIndexUrl}" target="_blank" rel="noopener">open Media</a> to upload and copy.</div>
+                        <input data-field="src" list="media-src-suggestions" value="${escapeHtml(data.src || '')}" placeholder="/storage/uploads/… or https://…">
                         <label>Alt</label>
                         <input data-field="alt" value="${escapeHtml(data.alt || '')}">
                         <label>Link (optional)</label>

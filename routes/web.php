@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 use App\Models\Page;
 use App\Http\Controllers\Admin\InvitationController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Auth\AcceptInvitationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -35,6 +36,9 @@ Route::prefix('admin')->middleware('auth')->group(function () {
 
     Route::get('/users/invite', [InvitationController::class, 'create'])->name('admin.users.invite');
     Route::post('/users/invite', [InvitationController::class, 'store'])->name('admin.users.invite.store');
+
+    Route::get('/media', [MediaController::class, 'index'])->name('admin.media.index');
+    Route::post('/media', [MediaController::class, 'store'])->name('admin.media.store');
 });
 
 Route::get('/', function () {
