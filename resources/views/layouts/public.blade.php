@@ -357,21 +357,49 @@
             margin-right: 0;
         }
         .block-banner__inner {
-            background: var(--header-stripe-b, #3a5a7e);
+            /* Match the darker diagonal stripe tone from the header */
+            background: var(--header-stripe-a, #141f2e);
             color: rgba(255, 255, 255, 0.98);
             border-radius: 10px;
             padding: 28px 22px;
             text-align: center;
-            font-size: 22px;
-            line-height: 1.35;
+            /* Default to the smallest body size used on the site */
+            font-size: 14px;
+            line-height: 1.6;
             letter-spacing: 0.01em;
-            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.22);
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+            width: min(75%, 820px);
+            margin-left: auto;
+            margin-right: auto;
         }
+        .block-banner__inner h1,
+        .block-banner__inner h2,
+        .block-banner__inner h3 {
+            margin: 0;
+            color: inherit;
+            letter-spacing: 0.01em;
+        }
+        .block-banner__inner h1 { font-size: 24px; line-height: 1.25; font-weight: 800; margin-bottom: 10px; }
+        .block-banner__inner h2 { font-size: 18px; line-height: 1.3; font-weight: 750; margin-bottom: 8px; }
+        .block-banner__inner h3 { font-size: 15px; line-height: 1.35; font-weight: 700; margin-bottom: 8px; opacity: 0.95; }
+        .block-banner__inner p { margin: 0; }
+        .block-banner__inner p + p { margin-top: 10px; }
+        .block-banner__inner ul,
+        .block-banner__inner ol {
+            display: inline-block;
+            text-align: left;
+            margin: 10px auto 0;
+            padding-left: 18px;
+            max-width: 100%;
+        }
+        .block-banner__inner li { margin: 6px 0; }
         @media (max-width: 640px) {
             .block-banner__inner {
                 padding: 22px 16px;
-                font-size: 18px;
+                font-size: 14px;
             }
+            .block-banner__inner h1 { font-size: 20px; }
+            .block-banner__inner h2 { font-size: 16px; }
         }
 
         @media (max-width: 640px) {
