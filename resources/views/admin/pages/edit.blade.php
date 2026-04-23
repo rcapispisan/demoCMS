@@ -212,6 +212,7 @@
             }
 
             if (type === 'image') {
+                const openNewTab = !!data.open_new_tab;
                 return `
                     <div class="card">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -232,6 +233,10 @@
                         <input data-field="alt" value="${escapeHtml(data.alt || '')}">
                         <label>Link (optional)</label>
                         <input data-field="href" value="${escapeHtml(data.href || '')}" placeholder="https://...">
+                        <label style="margin-top:8px; display:block;">
+                            <input type="checkbox" data-field="open_new_tab" value="1" ${openNewTab ? 'checked' : ''}>
+                            Open link in new tab
+                        </label>
                         <input type="hidden" data-type value="image">
                     </div>
                 `;
@@ -495,6 +500,7 @@
                     data.src = card.querySelector('[data-field="src"]').value;
                     data.alt = card.querySelector('[data-field="alt"]').value;
                     data.href = card.querySelector('[data-field="href"]').value;
+                    data.open_new_tab = !!card.querySelector('[data-field="open_new_tab"]')?.checked;
                 }
                 if (type === 'carousel') {
                     data.interval_ms = parseInt(card.querySelector('[data-field="interval_ms"]').value || '3500', 10);

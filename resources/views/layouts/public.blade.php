@@ -449,7 +449,7 @@
             display: block;
         }
         .footer-contact__body {
-            font-size: 15px;
+            font-size: 14px;
             line-height: 1.55;
             color: rgba(255, 255, 255, 0.88);
             font-weight: 400;
@@ -472,6 +472,13 @@
         .footer-title { font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; margin: 0 0 10px; }
         .footer-heading { margin: 0 0 10px; font-size: 20px; font-weight: 750; }
         .footer-muted { margin: 0; color: rgba(255,255,255,0.72); font-size: 14px; }
+
+        .footer-sep {
+            border: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+            margin: 18px 0 14px;
+        }
 
         .contact-list { margin: 12px 0 0; padding-left: 18px; color: rgba(255,255,255,0.88); }
         .contact-list li { margin: 8px 0; }
@@ -734,9 +741,6 @@
         @endphp
         <footer class="site-footer">
             <div class="site-footer__inner">
-                @if ($footerTop !== '')
-                    <div class="footer-muted" style="margin:0 0 16px;">{!! nl2br(e($footerTop)) !!}</div>
-                @endif
                 @if ($footerLoc !== '' || $footerPhone !== '' || $footerMail !== '')
                     <ul class="footer-contact">
                         @if ($footerLoc !== '')
@@ -764,6 +768,11 @@
                             </li>
                         @endif
                     </ul>
+                @endif
+
+                @if ($footerTop !== '')
+                    <hr class="footer-sep">
+                    <div class="footer-muted">{!! nl2br(e($footerTop)) !!}</div>
                 @endif
             </div>
         </footer>
