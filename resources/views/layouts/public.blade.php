@@ -289,14 +289,23 @@
         }
         .content img { max-width: 100%; height: auto; }
 
-        /* Cleaner reading column (matches older legacy look) */
-        .blocks { display: flex; flex-direction: column; gap: 18px; }
-        .block { width: 100%; }
-        .block-paragraph,
-        .block-html {
-            max-width: 760px;
+        /* Cleaner reading column (shared width for all blocks) */
+        .blocks {
+            --content-max: 960px;
+            max-width: var(--content-max);
             margin-left: auto;
             margin-right: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .block { width: 100%; }
+
+        .block-paragraph,
+        .block-html {
+            max-width: 100%;
+            margin-left: 0;
+            margin-right: 0;
             font-size: 15px;
             line-height: 1.75;
             color: rgba(15, 23, 42, 0.88);
@@ -328,12 +337,35 @@
         .block-image,
         .block-carousel,
         .block-spacer {
-            max-width: 960px;
-            margin-left: auto;
-            margin-right: auto;
+            max-width: 100%;
+            margin-left: 0;
+            margin-right: 0;
         }
         .block-image img,
         .block-carousel img { border-radius: 10px; }
+
+        .block-banner {
+            max-width: 100%;
+            margin-left: 0;
+            margin-right: 0;
+        }
+        .block-banner__inner {
+            background: var(--header-stripe-b, #3a5a7e);
+            color: rgba(255, 255, 255, 0.98);
+            border-radius: 10px;
+            padding: 28px 22px;
+            text-align: center;
+            font-size: 22px;
+            line-height: 1.35;
+            letter-spacing: 0.01em;
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.22);
+        }
+        @media (max-width: 640px) {
+            .block-banner__inner {
+                padding: 22px 16px;
+                font-size: 18px;
+            }
+        }
 
         @media (max-width: 640px) {
             .block-paragraph,

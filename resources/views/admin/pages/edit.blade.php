@@ -136,6 +136,7 @@
                         <button type="button" onclick="addBlock('paragraph')">Add paragraph</button>
                         <button type="button" onclick="addBlock('image')">Add image</button>
                         <button type="button" onclick="addBlock('carousel')">Add carousel</button>
+                        <button type="button" onclick="addBlock('banner')">Add banner</button>
                         <button type="button" onclick="addBlock('html')">Add html</button>
                         <button type="button" onclick="addBlock('spacer')">Add spacer</button>
                     </div>
@@ -288,6 +289,24 @@
                             <option value="200"${sel('200')}>200 px</option>
                         </select>
                         <input type="hidden" data-type value="spacer">
+                    </div>
+                `;
+            }
+
+            if (type === 'banner') {
+                return `
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="pill">banner</span>
+                            <div>
+                                <button type="button" onclick="moveBlock(this, -1)">Up</button>
+                                <button type="button" onclick="moveBlock(this, 1)">Down</button>
+                                <button type="button" onclick="removeBlock(this)">Remove</button>
+                            </div>
+                        </div>
+                        <div class="muted">Centered text on a blue panel (matches the site header mid-blue). Line breaks are supported.</div>
+                        <textarea data-field="text" placeholder="Banner text...">${escapeHtml(data.text || '')}</textarea>
+                        <input type="hidden" data-type value="banner">
                     </div>
                 `;
             }
@@ -485,6 +504,7 @@
                         data.images = [];
                     }
                 }
+                if (type === 'banner') data.text = card.querySelector('[data-field="text"]').value;
                 if (type === 'html') data.html = card.querySelector('[data-field="html"]').value;
                 if (type === 'spacer') data.size = card.querySelector('[data-field="spacer_size"]').value;
 
