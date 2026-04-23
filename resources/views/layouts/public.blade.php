@@ -358,7 +358,7 @@
         }
         .block-banner__inner {
             /* Match the next lighter diagonal stripe tone from the header */
-            background: #3a5a7e;
+            background: #2F455F;
             color: rgba(255, 255, 255, 0.98);
             border-radius: 10px;
             padding: 28px 22px;
@@ -367,7 +367,10 @@
             font-size: 14px;
             line-height: 1.6;
             letter-spacing: 0.01em;
-            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow:
+                0 26px 56px rgba(0, 0, 0, 0.34),
+                0 10px 18px rgba(0, 0, 0, 0.18);
             width: min(75%, 820px);
             margin-left: auto;
             margin-right: auto;
