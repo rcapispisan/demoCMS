@@ -4,29 +4,31 @@
 @endphp
 
 <x-public-layout :title="$version->display_title ?: $version->title" :navPages="$navPages" :currentNavSlug="$page->slug">
-    <h1>{{ $version->display_title ?: $version->title }}</h1>
+    <div class="page-content">
+        <h1>{{ $version->display_title ?: $version->title }}</h1>
 
-    {{-- Template body supports a single [[content]] slot for now --}}
-    @php
-        $template = '[[content]]';
-        $parts = explode('[[content]]', $template);
-    @endphp
+        {{-- Template body supports a single [[content]] slot for now --}}
+        @php
+            $template = '[[content]]';
+            $parts = explode('[[content]]', $template);
+        @endphp
 
-    {!! $parts[0] !!}
-    @if (($siteTeamMembers ?? collect())->isNotEmpty() && $page->slug === ($lawyersPageSlug ?? 'our-lawyers'))
-        @include('public.partials.page-team-lawyers', ['teamMembers' => $siteTeamMembers])
-    @endif
-    @if ($page->isLawyersTemplate())
-        @include('public.partials.page-team-lawyers', ['teamMembers' => $page->teamMembers])
-    @endif
-    <div class="blocks">
-        @foreach ($version->blocks as $block)
-            <div class="block">
-                @include('public.blocks.' . $block->type, ['block' => $block])
-            </div>
-        @endforeach
+        {!! $parts[0] !!}
+        @if (($siteTeamMembers ?? collect())->isNotEmpty() && $page->slug === ($lawyersPageSlug ?? 'our-lawyers'))
+            @include('public.partials.page-team-lawyers', ['teamMembers' => $siteTeamMembers])
+        @endif
+        @if ($page->isLawyersTemplate())
+            @include('public.partials.page-team-lawyers', ['teamMembers' => $page->teamMembers])
+        @endif
+        <div class="blocks">
+            @foreach ($version->blocks as $block)
+                <div class="block">
+                    @include('public.blocks.' . $block->type, ['block' => $block])
+                </div>
+            @endforeach
+        </div>
+        {!! $parts[1] ?? '' !!}
     </div>
-    {!! $parts[1] ?? '' !!}
 
     <script>
         (function () {
