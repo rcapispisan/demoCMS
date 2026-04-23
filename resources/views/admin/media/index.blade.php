@@ -3,12 +3,12 @@
         <h2>Upload image</h2>
         <p class="muted">Files are stored under <code>storage/app/public/uploads</code> and served at <code>/storage/…</code> (run <code>php artisan storage:link</code> once if links 404).</p>
 
-        <form method="post" action="{{ route('admin.media.store') }}" enctype="multipart/form-data">
+        <form method="post" action="{{ route('admin.media.store') }}" enctype="multipart/form-data" id="mediaUploadForm">
             @csrf
             <label>Choose file</label>
-            <input type="file" name="file" accept="image/*,.svg" required>
+            <input type="file" name="file" accept="image/*,.svg" required id="mediaUploadFile">
             <label>Save as (optional, no extension)</label>
-            <input type="text" name="optional_basename" maxlength="120" placeholder="e.g. hero-banner — if taken, a random suffix is added">
+            <input type="text" name="optional_basename" maxlength="120" placeholder="e.g. hero-banner — if taken, a random suffix is added" id="mediaUploadBasename">
             <button type="submit">Upload</button>
         </form>
     </div>
@@ -78,6 +78,33 @@
                     });
                 });
             }
+        })();
+
+        (function () {
+            const fileInput = document.getElementById('mediaUploadFile');
+            const basenameInput = document.getElementById('mediaUploadBasename');
+            if (!fileInput || !basenameInput) return;
+
+            function slugify(s) {
+                return (s || '')
+                    .toString()
+                    .replace(/\.[^/.]+$/, '') // remove extension
+                    .trim()
+                    .toLowerCase()
+                    .replace(/['"]/g, '')
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '')
+                    .slice(0, 120);
+            }
+
+            fileInput.addEventListener('change', function () {
+                const f = fileInput.files && fileInput.files[0];
+                if (!f) return;
+                if ((basenameInput.value || '').trim() !== '') return; // don't overwrite user edits
+
+                const suggested = slugify(f.name);
+                if (suggested) basenameInput.value = suggested;
+            });
         })();
 
         async function copyUploadedUrl() {
