@@ -357,8 +357,8 @@
             margin-right: 0;
         }
         .block-banner__inner {
-            /* Match the darker diagonal stripe tone from the header */
-            background: var(--header-stripe-a, #141f2e);
+            /* Match the next lighter diagonal stripe tone from the header */
+            background: var(--header-stripe-b, #3a5a7e);
             color: rgba(255, 255, 255, 0.98);
             border-radius: 10px;
             padding: 28px 22px;
