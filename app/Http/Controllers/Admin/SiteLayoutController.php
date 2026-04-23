@@ -107,6 +107,7 @@ class SiteLayoutController extends Controller
         }
 
         $data = $request->validate([
+            'footer_top_text' => ['nullable', 'string', 'max:2000'],
             'footer_location_text' => ['nullable', 'string', 'max:5000'],
             'footer_phone_text' => ['nullable', 'string', 'max:2000'],
             'footer_email_text' => ['nullable', 'string', 'max:2000'],
@@ -121,6 +122,7 @@ class SiteLayoutController extends Controller
 
         $settings = SiteSetting::current();
         $settings->fill([
+            'footer_top_text' => $emptyToNull($data['footer_top_text'] ?? null),
             'footer_location_text' => $emptyToNull($data['footer_location_text'] ?? null),
             'footer_phone_text' => $emptyToNull($data['footer_phone_text'] ?? null),
             'footer_email_text' => $emptyToNull($data['footer_email_text'] ?? null),

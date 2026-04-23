@@ -60,16 +60,6 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/logs', [AuditLogController::class, 'index'])->name('admin.logs.index');
 });
 
-Route::get('/', function () {
-    $navPages = Page::query()
-        ->where('hide_in_navigation', false)
-        ->orderBy('nav_order')
-        ->orderBy('title')
-        ->get();
-
-    return view('coming_soon', [
-        'navPages' => $navPages,
-    ]);
-})->name('public.coming_soon');
+Route::get('/', [PublicPageController::class, 'home'])->name('public.root');
 Route::get('/home', [PublicPageController::class, 'home'])->name('public.home');
 Route::get('/{slug}', [PublicPageController::class, 'show'])->name('public.page.slug');

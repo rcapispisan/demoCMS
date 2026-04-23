@@ -12,6 +12,7 @@ class SiteSetting extends Model
         'header_bottom_text',
         'header_brand_title',
         'header_brand_subtitle',
+        'footer_top_text',
         'footer_location_text',
         'footer_phone_text',
         'footer_email_text',

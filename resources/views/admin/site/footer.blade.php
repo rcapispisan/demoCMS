@@ -6,6 +6,9 @@
         <form method="post" action="{{ route('admin.site.footer.update') }}">
             @csrf
 
+            <label>Top text <span class="muted">(shows above everything else)</span></label>
+            <textarea name="footer_top_text" rows="2" maxlength="2000" placeholder="e.g. www.fajardolawoffices.com © Fajardo Law Offices | Copyright 2005-2017">{{ old('footer_top_text', $settings->footer_top_text ?? '') }}</textarea>
+
             <label>Location / address</label>
             <textarea name="footer_location_text" rows="4" maxlength="5000" placeholder="e.g. 7th floor, Cityland…">{{ old('footer_location_text', $settings->footer_location_text ?? '') }}</textarea>
 

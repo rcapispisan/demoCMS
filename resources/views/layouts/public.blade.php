@@ -726,6 +726,7 @@
         </main>
 
         @php
+            $footerTop = trim((string) ($siteSettings->footer_top_text ?? ''));
             $footerLoc = trim((string) ($siteSettings->footer_location_text ?? ''));
             $footerPhone = trim((string) ($siteSettings->footer_phone_text ?? ''));
             $footerMail = trim((string) ($siteSettings->footer_email_text ?? ''));
@@ -733,6 +734,9 @@
         @endphp
         <footer class="site-footer">
             <div class="site-footer__inner">
+                @if ($footerTop !== '')
+                    <div class="footer-muted" style="margin:0 0 16px;">{!! nl2br(e($footerTop)) !!}</div>
+                @endif
                 @if ($footerLoc !== '' || $footerPhone !== '' || $footerMail !== '')
                     <ul class="footer-contact">
                         @if ($footerLoc !== '')
