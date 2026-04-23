@@ -222,23 +222,31 @@
         }
 
         .site-main { flex: 1; }
-        .content { max-width: 1120px; margin: 0 auto; padding: 22px 18px 40px; }
+        .content {
+            --content-max: 960px;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 22px 18px 40px;
+        }
 
         /* Universal typography for raw HTML (pages, bios, html blocks) */
         /* Keep the big page title, but don't override headings inside block HTML */
         .content > h1 {
-            margin: 0 0 16px;
+            max-width: var(--content-max);
+            margin: 0 auto 16px;
             font-size: 34px;
             line-height: 1.15;
             letter-spacing: -0.01em;
         }
         .content > h2 {
-            margin: 20px 0 10px;
+            max-width: var(--content-max);
+            margin: 20px auto 10px;
             font-size: 20px;
             line-height: 1.25;
         }
         .content > h3 {
-            margin: 16px 0 8px;
+            max-width: var(--content-max);
+            margin: 16px auto 8px;
             font-size: 16px;
             line-height: 1.3;
             color: var(--muted);
@@ -291,7 +299,6 @@
 
         /* Cleaner reading column (shared width for all blocks) */
         .blocks {
-            --content-max: 960px;
             max-width: var(--content-max);
             margin-left: auto;
             margin-right: auto;
