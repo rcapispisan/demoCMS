@@ -36,6 +36,13 @@
                 <div id="site-lawyer-rows">
                     @foreach ($members as $index => $m)
                         <div class="card site-lawyer-row" style="margin-bottom:12px;background:#fafafa;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                                <strong>Person</strong>
+                                <div>
+                                    <button type="button" onclick="moveSiteLawyerRow(this, -1)">Up</button>
+                                    <button type="button" onclick="moveSiteLawyerRow(this, 1)">Down</button>
+                                </div>
+                            </div>
                             <input type="hidden" name="members[{{ $index }}][id]" value="{{ $m->id }}">
                             <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start;">
                                 @if ($m->photoPublicUrl())
@@ -75,6 +82,33 @@
             <script>
                 (function () {
                     let nextLawyerIndex = {{ $members->count() }};
+
+                    function renumberSiteLawyerRows() {
+                        const container = document.getElementById('site-lawyer-rows');
+                        if (!container) return;
+                        const rows = Array.from(container.querySelectorAll('.site-lawyer-row'));
+                        rows.forEach(function (row, idx) {
+                            row.querySelectorAll('[name^="members["]').forEach(function (input) {
+                                const n = input.getAttribute('name');
+                                if (!n) return;
+                                input.setAttribute('name', n.replace(/members\[\d+]/, 'members[' + idx + ']'));
+                            });
+                        });
+                    }
+
+                    window.moveSiteLawyerRow = function (btn, dir) {
+                        const row = btn.closest('.site-lawyer-row');
+                        const container = document.getElementById('site-lawyer-rows');
+                        if (!row || !container) return;
+                        const siblings = Array.from(container.querySelectorAll('.site-lawyer-row'));
+                        const idx = siblings.indexOf(row);
+                        const nextIdx = idx + dir;
+                        if (nextIdx < 0 || nextIdx >= siblings.length) return;
+                        if (dir < 0) container.insertBefore(row, siblings[nextIdx]);
+                        else container.insertBefore(siblings[nextIdx], row);
+                        renumberSiteLawyerRows();
+                    };
+
                     window.addSiteLawyerRow = function () {
                         const i = nextLawyerIndex++;
                         const container = document.getElementById('site-lawyer-rows');
@@ -84,6 +118,13 @@
                         el.style.marginBottom = '12px';
                         el.style.background = '#fafafa';
                         el.innerHTML = `
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                                <strong>Person</strong>
+                                <div>
+                                    <button type="button" onclick="moveSiteLawyerRow(this, -1)">Up</button>
+                                    <button type="button" onclick="moveSiteLawyerRow(this, 1)">Down</button>
+                                </div>
+                            </div>
                             <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start;">
                                 <div style="flex:1; min-width:200px;">
                                     <div class="row">
@@ -106,11 +147,14 @@
                                 </div>
                             </div>`;
                         container.appendChild(el);
+                        renumberSiteLawyerRows();
                     };
                     document.addEventListener('DOMContentLoaded', function () {
                         const c = document.getElementById('site-lawyer-rows');
                         if (c && c.querySelectorAll('.site-lawyer-row').length === 0) {
                             addSiteLawyerRow();
+                        } else {
+                            renumberSiteLawyerRows();
                         }
                     });
                 })();
