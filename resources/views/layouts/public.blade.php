@@ -15,6 +15,10 @@
             --white: #ffffff;
         }
 
+        html, body {
+            min-width: 320px;
+        }
+
         body {
             margin: 0;
             font-family: Helvetica, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";

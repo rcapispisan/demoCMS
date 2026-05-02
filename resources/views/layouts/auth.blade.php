@@ -6,6 +6,7 @@
     @include('partials.favicons')
     <title>{{ $title ?? 'Auth' }}</title>
     <style>
+        html, body { min-width: 320px; }
         body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; padding: 0; line-height: 1.5; }
         .container { max-width: 520px; margin: 40px auto; padding: 16px; }
         .card { border: 1px solid #ddd; padding: 14px; border-radius: 8px; }
