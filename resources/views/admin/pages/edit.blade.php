@@ -300,6 +300,15 @@
             }
 
             if (type === 'banner') {
+                let slides = Array.isArray(data.slides) ? data.slides : [];
+                if (!slides.length && data.text) {
+                    slides = [{ html: String(data.text) }];
+                }
+                if (!slides.length) {
+                    slides = [{ html: '' }];
+                }
+
+                const slidesJson = escapeHtml(JSON.stringify(slides));
                 return `
                     <div class="card">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -310,8 +319,9 @@
                                 <button type="button" onclick="removeBlock(this)">Remove</button>
                             </div>
                         </div>
-                        <div class="muted">Centered text on a blue panel (matches the site header mid-blue). Line breaks are supported.</div>
-                        <textarea data-field="text" placeholder="Banner text...">${escapeHtml(data.text || '')}</textarea>
+                        <div class="muted">Banner carousel. Each slide supports the same basic HTML tags as the public banner renderer.</div>
+                        <label>Slides JSON</label>
+                        <textarea data-field="slides_json" rows="10" placeholder='[{"html":"<p>Slide 1</p>"},{"html":"<p>Slide 2</p>"}]'>${slidesJson}</textarea>
                         <input type="hidden" data-type value="banner">
                     </div>
                 `;
@@ -536,7 +546,13 @@
                         data.images = [];
                     }
                 }
-                if (type === 'banner') data.text = card.querySelector('[data-field="text"]').value;
+                if (type === 'banner') {
+                    try {
+                        data.slides = JSON.parse(card.querySelector('[data-field="slides_json"]').value || '[]');
+                    } catch (e) {
+                        data.slides = [];
+                    }
+                }
                 if (type === 'button') {
                     data.label = card.querySelector('[data-field="label"]').value;
                     data.href = card.querySelector('[data-field="href"]').value;

@@ -1,25 +1,52 @@
 @php
     /** @var \App\Models\PageBlock $block */
-    $text = trim((string) data_get($block->data, 'text', ''));
-
-    $rendered = '';
-    if ($text !== '') {
-        // Allow a small safe subset of HTML tags for formatting.
-        // We also remove attributes to prevent inline JS (onclick, style, etc.).
+    $sanitizeBannerHtml = static function (string $html): string {
         $allowed = '<br><p><h1><h2><h3><strong><em><ul><ol><li>';
-        $stripped = strip_tags($text, $allowed);
+        $stripped = strip_tags($html, $allowed);
         $stripped = preg_replace('/<(\/?)(h[1-3]|p|br|strong|em|ul|ol|li)([^>]*)>/i', '<$1$2>', $stripped) ?? $stripped;
 
-        // If the author didn't use any HTML tags, treat it as plain text and preserve newlines.
         $looksLikeHtml = preg_match('/<\s*(h[1-3]|p|br|strong|em|ul|ol|li)\b/i', $stripped) === 1;
-        $rendered = $looksLikeHtml ? $stripped : nl2br(e($text));
+
+        return $looksLikeHtml
+            ? str_replace(["\r\n", "\r", "\n"], '<br>', $stripped)
+            : nl2br(e($html));
+    };
+
+    $slides = data_get($block->data, 'slides', null);
+    if (! is_array($slides) || $slides === []) {
+        $legacy = trim((string) data_get($block->data, 'text', ''));
+        $slides = $legacy !== '' ? [['html' => $legacy]] : [];
     }
+
+    $slideHtml = [];
+    foreach ($slides as $slide) {
+        $raw = trim((string) data_get($slide, 'html', ''));
+        if ($raw === '') {
+            continue;
+        }
+        $slideHtml[] = $sanitizeBannerHtml($raw);
+    }
+
+    $uid = 'banner-'.\Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(8));
 @endphp
 
-@if ($text !== '')
-    <section class="block-banner">
+@if ($slideHtml !== [])
+    <section class="block-banner js-banner" data-banner-root="{{ $uid }}">
         <div class="block-banner__inner">
-            {!! $rendered !!}
+            @foreach ($slideHtml as $idx => $html)
+                <div class="block-banner__slide" data-banner-slide style="{{ $idx === 0 ? '' : 'display:none;' }}">
+                    {!! $html !!}
+                </div>
+            @endforeach
+
+            @if (count($slideHtml) > 1)
+                <button type="button" class="block-banner__nav block-banner__nav--prev" data-banner-prev aria-label="Previous slide">
+                    <span aria-hidden="true">‹</span>
+                </button>
+                <button type="button" class="block-banner__nav block-banner__nav--next" data-banner-next aria-label="Next slide">
+                    <span aria-hidden="true">›</span>
+                </button>
+            @endif
         </div>
     </section>
 @endif

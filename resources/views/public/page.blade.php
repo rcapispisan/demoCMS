@@ -77,6 +77,30 @@
                 start();
             });
         })();
+
+        (function () {
+            document.querySelectorAll('.js-banner').forEach(function (root) {
+                var inner = root.querySelector('.block-banner__inner');
+                if (!inner) return;
+
+                var slides = Array.prototype.slice.call(root.querySelectorAll('[data-banner-slide]'));
+                if (slides.length <= 1) return;
+
+                var idx = 0;
+
+                function show(i) {
+                    idx = (i + slides.length) % slides.length;
+                    slides.forEach(function (s, j) {
+                        s.style.display = j === idx ? '' : 'none';
+                    });
+                }
+
+                var prev = root.querySelector('[data-banner-prev]');
+                var next = root.querySelector('[data-banner-next]');
+                if (prev) prev.addEventListener('click', function () { show(idx - 1); });
+                if (next) next.addEventListener('click', function () { show(idx + 1); });
+            });
+        })();
     </script>
 </x-public-layout>
 

@@ -361,6 +361,7 @@
             margin-right: 0;
         }
         .block-banner__inner {
+            position: relative;
             /* Match the next lighter diagonal stripe tone from the header */
             background: #2F455F;
             color: rgba(255, 255, 255, 0.98);
@@ -400,6 +401,42 @@
             max-width: 100%;
         }
         .block-banner__inner li { margin: 6px 0; }
+        .block-banner__nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(0, 0, 0, 0.18);
+            color: rgba(255, 255, 255, 0.92);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            opacity: 0;
+            transition: opacity 0.18s ease, background 0.18s ease, transform 0.18s ease;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 3;
+        }
+        .block-banner__nav span {
+            font-size: 28px;
+            line-height: 1;
+            margin-top: -2px;
+        }
+        .block-banner__inner:hover .block-banner__nav,
+        .block-banner__inner:focus-within .block-banner__nav {
+            opacity: 1;
+        }
+        .block-banner__nav:hover {
+            background: rgba(0, 0, 0, 0.28);
+        }
+        .block-banner__nav--prev { left: 10px; }
+        .block-banner__nav--next { right: 10px; }
+        @media (hover: none) {
+            .block-banner__nav { opacity: 0.85; }
+        }
         @media (max-width: 640px) {
             .block-banner__inner {
                 padding: 22px 16px;
