@@ -137,6 +137,7 @@
                         <button type="button" onclick="addBlock('image')">Add image</button>
                         <button type="button" onclick="addBlock('carousel')">Add carousel</button>
                         <button type="button" onclick="addBlock('banner')">Add banner</button>
+                        <button type="button" onclick="addBlock('button')">Add button</button>
                         <button type="button" onclick="addBlock('html')">Add html</button>
                         <button type="button" onclick="addBlock('spacer')">Add spacer</button>
                     </div>
@@ -312,6 +313,31 @@
                         <div class="muted">Centered text on a blue panel (matches the site header mid-blue). Line breaks are supported.</div>
                         <textarea data-field="text" placeholder="Banner text...">${escapeHtml(data.text || '')}</textarea>
                         <input type="hidden" data-type value="banner">
+                    </div>
+                `;
+            }
+
+            if (type === 'button') {
+                const openNewTab = !!data.open_new_tab;
+                return `
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="pill">button</span>
+                            <div>
+                                <button type="button" onclick="moveBlock(this, -1)">Up</button>
+                                <button type="button" onclick="moveBlock(this, 1)">Down</button>
+                                <button type="button" onclick="removeBlock(this)">Remove</button>
+                            </div>
+                        </div>
+                        <label>Button text</label>
+                        <input data-field="label" value="${escapeHtml(data.label || '')}" placeholder="READ MORE">
+                        <label>Link URL</label>
+                        <input data-field="href" value="${escapeHtml(data.href || '')}" placeholder="https://... or /some-page">
+                        <label style="margin-top:8px; display:block;">
+                            <input type="checkbox" data-field="open_new_tab" value="1" ${openNewTab ? 'checked' : ''}>
+                            Open link in new tab
+                        </label>
+                        <input type="hidden" data-type value="button">
                     </div>
                 `;
             }
@@ -511,6 +537,11 @@
                     }
                 }
                 if (type === 'banner') data.text = card.querySelector('[data-field="text"]').value;
+                if (type === 'button') {
+                    data.label = card.querySelector('[data-field="label"]').value;
+                    data.href = card.querySelector('[data-field="href"]').value;
+                    data.open_new_tab = !!card.querySelector('[data-field="open_new_tab"]')?.checked;
+                }
                 if (type === 'html') data.html = card.querySelector('[data-field="html"]').value;
                 if (type === 'spacer') data.size = card.querySelector('[data-field="spacer_size"]').value;
 

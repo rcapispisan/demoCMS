@@ -1,7 +1,7 @@
 <x-admin-layout title="Site footer">
     <div class="card">
         <h2>Footer</h2>
-        <p class="muted">Single column, left-aligned with the main content. Plain text (line breaks preserved). Add a <strong>Map page slug</strong> so the address row links to that page (put your Google Maps embed in an HTML block on that page).</p>
+        <p class="muted">Single column, left-aligned with the main content. You can use basic HTML for formatting (links, bold, lists). Line breaks are preserved. Add a <strong>Map page slug</strong> so the address row links to that page (put your Google Maps embed in an HTML block on that page).</p>
 
         <form method="post" action="{{ route('admin.site.footer.update') }}">
             @csrf

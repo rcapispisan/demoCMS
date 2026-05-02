@@ -17,7 +17,7 @@
 
         body {
             margin: 0;
-            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+            font-family: Helvetica, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
             color: var(--text);
             background: #f6f7fb;
             line-height: 1.5;
@@ -405,6 +405,40 @@
             .block-banner__inner h2 { font-size: 16px; }
         }
 
+        .block-button-wrap {
+            text-align: center;
+            margin: 10px 0 6px;
+        }
+        .block-button {
+            display: inline-block;
+            text-decoration: none;
+            color: #fff;
+            background: #2F455F;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 12px 22px;
+            font-size: 13px;
+            font-weight: 750;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            line-height: 1;
+            box-shadow:
+                0 18px 40px rgba(0, 0, 0, 0.22),
+                0 8px 16px rgba(0, 0, 0, 0.14);
+            transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+        }
+        .block-button:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+            box-shadow:
+                0 22px 48px rgba(0, 0, 0, 0.26),
+                0 10px 18px rgba(0, 0, 0, 0.16);
+        }
+        .block-button:active {
+            transform: translateY(0);
+            filter: brightness(0.98);
+        }
+
         @media (max-width: 640px) {
             .block-paragraph,
             .block-html { font-size: 14px; line-height: 1.7; }
@@ -738,6 +772,10 @@
             $footerPhone = trim((string) ($siteSettings->footer_phone_text ?? ''));
             $footerMail = trim((string) ($siteSettings->footer_email_text ?? ''));
             $footerMapUrl = $siteSettings->footerMapPageUrl();
+
+            $footerHtml = static function (string $html): string {
+                return \App\Support\LimitedHtml::sanitize($html);
+            };
         @endphp
         <footer class="site-footer">
             <div class="site-footer__inner">
@@ -748,9 +786,9 @@
                                 <span class="footer-contact__icon">@include('partials.footer-contact-svg', ['name' => 'location'])</span>
                                 <div class="footer-contact__body">
                                     @if ($footerMapUrl)
-                                        <a href="{{ $footerMapUrl }}">{!! nl2br(e($footerLoc)) !!}</a>
+                                        <a href="{{ $footerMapUrl }}">{!! $footerHtml($footerLoc) !!}</a>
                                     @else
-                                        {!! nl2br(e($footerLoc)) !!}
+                                        {!! $footerHtml($footerLoc) !!}
                                     @endif
                                 </div>
                             </li>
@@ -758,13 +796,13 @@
                         @if ($footerPhone !== '')
                             <li class="footer-contact__item">
                                 <span class="footer-contact__icon">@include('partials.footer-contact-svg', ['name' => 'phone'])</span>
-                                <div class="footer-contact__body">{!! nl2br(e($footerPhone)) !!}</div>
+                                <div class="footer-contact__body">{!! $footerHtml($footerPhone) !!}</div>
                             </li>
                         @endif
                         @if ($footerMail !== '')
                             <li class="footer-contact__item">
                                 <span class="footer-contact__icon">@include('partials.footer-contact-svg', ['name' => 'mail'])</span>
-                                <div class="footer-contact__body">{!! nl2br(e($footerMail)) !!}</div>
+                                <div class="footer-contact__body">{!! $footerHtml($footerMail) !!}</div>
                             </li>
                         @endif
                     </ul>
@@ -772,7 +810,7 @@
 
                 @if ($footerTop !== '')
                     <hr class="footer-sep">
-                    <div class="footer-muted">{!! nl2br(e($footerTop)) !!}</div>
+                    <div class="footer-muted">{!! $footerHtml($footerTop) !!}</div>
                 @endif
             </div>
         </footer>
