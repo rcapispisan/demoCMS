@@ -522,6 +522,13 @@
         .contact-list li { margin: 8px 0; }
 
         .blocks img { max-width: 100%; height: auto; }
+        /* Lawyer roster thumbnails must stay a fixed circle size (avoid global .blocks img rules). */
+        .lawyers-team .lawyer-card__img {
+            max-width: none;
+            width: 132px;
+            height: 132px;
+            flex: 0 0 132px;
+        }
 
         .lawyers-team {
             margin: 8px 0 28px;
