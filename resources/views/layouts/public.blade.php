@@ -229,12 +229,14 @@
         .content {
             --content-max: 960px;
             max-width: 1120px;
+            min-width: 320px;
             margin: 0 auto;
             padding: 22px 18px 40px;
         }
 
         .page-content {
             max-width: var(--content-max);
+            min-width: 320px;
             margin-left: auto;
             margin-right: auto;
         }
@@ -359,6 +361,7 @@
         .block-carousel--fullwidth {
             width: 100vw;
             max-width: 100vw;
+            min-width: 320px;
             margin-left: calc(50% - 50vw);
             margin-right: calc(50% - 50vw);
         }
