@@ -192,12 +192,121 @@
             return (str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
         }
 
+        function outerBlockCard(btn) {
+            return btn.closest('.card[data-block-type]');
+        }
+
+        function bannerSlideHtml(slide, idx) {
+            slide = slide || {};
+            const html = escapeHtml(String(slide.html || ''));
+            const img = escapeHtml(String(slide.image_src || ''));
+            const alt = escapeHtml(String(slide.image_alt || ''));
+
+            return `
+                <div class="card" data-slide-card style="margin:10px 0;background:#fff;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <strong>Slide ${idx + 1}</strong>
+                        <div>
+                            <button type="button" onclick="moveBannerSlide(this, -1)">Up</button>
+                            <button type="button" onclick="moveBannerSlide(this, 1)">Down</button>
+                            <button type="button" onclick="removeBannerSlide(this)">Remove slide</button>
+                        </div>
+                    </div>
+                    <label>Slide HTML</label>
+                    <textarea data-slide-field="html" rows="6" maxlength="12000" placeholder="Optional HTML (headings, paragraphs, lists…)">${html}</textarea>
+                    <label>Slide image URL <span class="muted">(optional)</span></label>
+                    <div class="muted" style="margin:0 0 4px;">Paste a URL or use <strong>Choose…</strong> (same Media picker as image blocks).</div>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 10px;">
+                        <input class="js-slide-image-src" data-slide-field="image_src" list="media-src-suggestions" value="${img}" placeholder="/storage/uploads/… or https://…" style="flex:1; min-width:220px; margin:0;">
+                        <button type="button" onclick="openMediaPickerFor(this, '.js-slide-image-src')">Choose…</button>
+                    </div>
+                    <label>Image alt <span class="muted">(optional)</span></label>
+                    <input data-slide-field="image_alt" value="${alt}" maxlength="255">
+                </div>
+            `;
+        }
+
+        function bannerRootFrom(el) {
+            return el.closest('.card[data-block-type="banner"]');
+        }
+
+        function renumberBannerSlides(root) {
+            if (!root) return;
+            const slides = Array.from(root.querySelectorAll('[data-slide-card]'));
+            slides.forEach(function (slide, idx) {
+                const title = slide.querySelector('strong');
+                if (title) title.textContent = 'Slide ' + (idx + 1);
+            });
+        }
+
+        window.moveBannerSlide = function (btn, dir) {
+            const slide = btn.closest('[data-slide-card]');
+            const root = bannerRootFrom(btn);
+            if (!slide || !root) return;
+            const container = root.querySelector('[data-banner-slides]');
+            if (!container) return;
+            const siblings = Array.from(container.querySelectorAll('[data-slide-card]'));
+            const idx = siblings.indexOf(slide);
+            const nextIdx = idx + dir;
+            if (nextIdx < 0 || nextIdx >= siblings.length) return;
+            if (dir < 0) container.insertBefore(slide, siblings[nextIdx]);
+            else container.insertBefore(siblings[nextIdx], slide);
+            renumberBannerSlides(root);
+        };
+
+        window.removeBannerSlide = function (btn) {
+            const slide = btn.closest('[data-slide-card]');
+            const root = bannerRootFrom(btn);
+            if (!slide || !root) return;
+            const container = root.querySelector('[data-banner-slides]');
+            if (!container) return;
+            const siblings = Array.from(container.querySelectorAll('[data-slide-card]'));
+            if (siblings.length <= 1) return;
+            slide.remove();
+            renumberBannerSlides(root);
+        };
+
+        window.addBannerSlide = function (btn) {
+            const root = bannerRootFrom(btn);
+            if (!root) return;
+            const container = root.querySelector('[data-banner-slides]');
+            if (!container) return;
+            const idx = container.querySelectorAll('[data-slide-card]').length;
+            const wrap = document.createElement('div');
+            wrap.innerHTML = bannerSlideHtml({ html: '', image_src: '', image_alt: '' }, idx);
+            container.appendChild(wrap.firstElementChild);
+            renumberBannerSlides(root);
+        };
+
+        function serializeBannerFromCard(card) {
+            const slides = [];
+            card.querySelectorAll('[data-slide-card]').forEach(function (slide) {
+                const html = (slide.querySelector('[data-slide-field="html"]')?.value || '').trim();
+                const imageSrc = (slide.querySelector('[data-slide-field="image_src"]')?.value || '').trim();
+                const imageAlt = (slide.querySelector('[data-slide-field="image_alt"]')?.value || '').trim();
+
+                let combined = html;
+                if (imageSrc) {
+                    const safeSrc = imageSrc;
+                    const safeAlt = imageAlt;
+                    const imgTag = '<img src="' + escapeHtml(safeSrc) + '" alt="' + escapeHtml(safeAlt) + '" loading="lazy" decoding="async">';
+                    combined = (combined ? combined + '\n' : '') + imgTag;
+                }
+
+                if (combined.trim() !== '') {
+                    slides.push({ html: combined });
+                }
+            });
+
+            return slides;
+        }
+
         function blockTemplate(type, data) {
             data = data || {};
 
             if (type === 'paragraph') {
                 return `
-                    <div class="card">
+                    <div class="card" data-block-type="paragraph">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <span class="pill">paragraph</span>
                             <div>
@@ -215,7 +324,7 @@
             if (type === 'image') {
                 const openNewTab = !!data.open_new_tab;
                 return `
-                    <div class="card">
+                    <div class="card" data-block-type="image">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <span class="pill">image</span>
                             <div>
@@ -245,7 +354,7 @@
 
             if (type === 'carousel') {
                 return `
-                    <div class="card">
+                    <div class="card" data-block-type="carousel">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <span class="pill">carousel</span>
                             <div>
@@ -270,7 +379,7 @@
                 const sz = String(data.size || '24');
                 const sel = v => (sz === v ? ' selected' : '');
                 return `
-                    <div class="card">
+                    <div class="card" data-block-type="spacer">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <span class="pill">spacer</span>
                             <div>
@@ -305,12 +414,12 @@
                     slides = [{ html: String(data.text) }];
                 }
                 if (!slides.length) {
-                    slides = [{ html: '' }];
+                    slides = [{ html: '', image_src: '', image_alt: '' }];
                 }
 
-                const slidesJson = escapeHtml(JSON.stringify(slides));
+                const slidesHtml = slides.map((s, i) => bannerSlideHtml(s, i)).join('');
                 return `
-                    <div class="card">
+                    <div class="card" data-block-type="banner">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <span class="pill">banner</span>
                             <div>
@@ -319,9 +428,13 @@
                                 <button type="button" onclick="removeBlock(this)">Remove</button>
                             </div>
                         </div>
-                        <div class="muted">Banner carousel. Each slide supports the same basic HTML tags as the public banner renderer.</div>
-                        <label>Slides JSON</label>
-                        <textarea data-field="slides_json" rows="10" placeholder='[{"html":"<p>Slide 1</p>"},{"html":"<p>Slide 2</p>"}]'>${slidesJson}</textarea>
+                        <div class="muted">Banner carousel. Build slides below. Optional image URL per slide (use Choose… to pick from uploads).</div>
+                        <div data-banner-slides>
+                            ${slidesHtml}
+                        </div>
+                        <p style="margin-top:10px;">
+                            <button type="button" onclick="addBannerSlide(this)">Add slide</button>
+                        </p>
                         <input type="hidden" data-type value="banner">
                     </div>
                 `;
@@ -330,7 +443,7 @@
             if (type === 'button') {
                 const openNewTab = !!data.open_new_tab;
                 return `
-                    <div class="card">
+                    <div class="card" data-block-type="button">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <span class="pill">button</span>
                             <div>
@@ -354,7 +467,7 @@
 
             // html
             return `
-                <div class="card">
+                <div class="card" data-block-type="html">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <span class="pill">html</span>
                         <div>
@@ -465,10 +578,14 @@
         }
 
         function openMediaPicker(btn) {
+            openMediaPickerFor(btn, 'input[data-field="src"]');
+        }
+
+        function openMediaPickerFor(btn, selector) {
             mediaPickerMode = 'image';
             mediaPickerCarouselTextarea = null;
-            const card = btn.closest('.card');
-            mediaPickerTargetInput = card.querySelector('input[data-field="src"]');
+            const scope = btn.closest('[data-slide-card]') || outerBlockCard(btn);
+            mediaPickerTargetInput = scope ? scope.querySelector(selector) : null;
             renderMediaPickerGrid();
             document.getElementById('mediaPickerBackdrop').classList.add('show');
         }
@@ -476,8 +593,8 @@
         function openCarouselMediaPicker(btn) {
             mediaPickerMode = 'carousel';
             mediaPickerTargetInput = null;
-            const card = btn.closest('.card');
-            mediaPickerCarouselTextarea = card.querySelector('textarea[data-field="images_json"]');
+            const card = outerBlockCard(btn);
+            mediaPickerCarouselTextarea = card ? card.querySelector('textarea[data-field="images_json"]') : null;
             renderMediaPickerGrid();
             document.getElementById('mediaPickerBackdrop').classList.add('show');
         }
@@ -511,11 +628,13 @@
         document.getElementById('mediaPickerSearch')?.addEventListener('input', filterMediaPicker);
 
         function removeBlock(btn) {
-            btn.closest('.card').remove();
+            const card = outerBlockCard(btn);
+            if (card) card.remove();
         }
 
         function moveBlock(btn, dir) {
-            const card = btn.closest('.card');
+            const card = outerBlockCard(btn);
+            if (!card) return;
             const parent = card.parentElement;
             const siblings = Array.from(parent.children);
             const idx = siblings.indexOf(card);
@@ -526,7 +645,7 @@
         }
 
         function serializeBlocks() {
-            const cards = Array.from(document.querySelectorAll('#blocks > .card'));
+            const cards = Array.from(document.querySelectorAll('#blocks > .card[data-block-type]'));
             const blocks = cards.map(card => {
                 const type = card.querySelector('[data-type]').value;
                 const data = {};
@@ -547,11 +666,7 @@
                     }
                 }
                 if (type === 'banner') {
-                    try {
-                        data.slides = JSON.parse(card.querySelector('[data-field="slides_json"]').value || '[]');
-                    } catch (e) {
-                        data.slides = [];
-                    }
+                    data.slides = serializeBannerFromCard(card);
                 }
                 if (type === 'button') {
                     data.label = card.querySelector('[data-field="label"]').value;

@@ -1,11 +1,38 @@
 @php
     /** @var \App\Models\PageBlock $block */
     $sanitizeBannerHtml = static function (string $html): string {
-        $allowed = '<br><p><h1><h2><h3><strong><em><ul><ol><li>';
+        $allowed = '<br><p><h1><h2><h3><strong><em><ul><ol><li><img>';
         $stripped = strip_tags($html, $allowed);
         $stripped = preg_replace('/<(\/?)(h[1-3]|p|br|strong|em|ul|ol|li)([^>]*)>/i', '<$1$2>', $stripped) ?? $stripped;
 
-        $looksLikeHtml = preg_match('/<\s*(h[1-3]|p|br|strong|em|ul|ol|li)\b/i', $stripped) === 1;
+        // Rebuild <img> tags with only safe attributes.
+        $stripped = preg_replace_callback(
+            '/<img\b([^>]*)\/?>/i',
+            static function (array $m): string {
+                $attrs = $m[1] ?? '';
+                $src = '';
+                if (preg_match('/src\s*=\s*(\"|\')(.*?)\1/i', $attrs, $sm)) {
+                    $src = trim((string) ($sm[2] ?? ''));
+                }
+                if ($src === '') {
+                    return '';
+                }
+                $lower = strtolower($src);
+                if (str_starts_with($lower, 'javascript:') || str_starts_with($lower, 'data:')) {
+                    return '';
+                }
+
+                $alt = '';
+                if (preg_match('/alt\s*=\s*(\"|\')(.*?)\1/i', $attrs, $am)) {
+                    $alt = trim((string) ($am[2] ?? ''));
+                }
+
+                return '<img src="'.e($src).'" alt="'.e($alt).'" loading="lazy" decoding="async">';
+            },
+            $stripped
+        ) ?? $stripped;
+
+        $looksLikeHtml = preg_match('/<\s*(h[1-3]|p|br|strong|em|ul|ol|li|img)\b/i', $stripped) === 1;
 
         return $looksLikeHtml
             ? str_replace(["\r\n", "\r", "\n"], '<br>', $stripped)
