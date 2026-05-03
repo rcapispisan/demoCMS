@@ -362,6 +362,10 @@
             margin-left: calc(50% - 50vw);
             margin-right: calc(50% - 50vw);
         }
+        .block-carousel--fullwidth .carousel,
+        .block-carousel--fullwidth img {
+            border-radius: 0;
+        }
 
         .block-banner {
             max-width: 100%;
@@ -740,6 +744,8 @@
         .carousel__arrow {
             position: absolute;
             top: 50%;
+            left: auto;
+            right: auto;
             transform: translateY(-50%);
             z-index: 2;
             width: 44px;
@@ -748,9 +754,7 @@
             padding: 0;
             border: 0;
             border-radius: 999px;
-            font-size: 26px;
-            line-height: 1;
-            font-weight: 300;
+            line-height: 0;
             color: #fff;
             background: rgba(15, 23, 42, 0.42);
             cursor: pointer;
@@ -759,6 +763,12 @@
             justify-content: center;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
             transition: opacity 0.2s ease, background 0.2s ease;
+        }
+        .carousel__arrow-icon {
+            display: block;
+            flex-shrink: 0;
+            margin: 0;
+            pointer-events: none;
         }
         .carousel__arrow--prev { left: 10px; }
         .carousel__arrow--next { right: 10px; }
