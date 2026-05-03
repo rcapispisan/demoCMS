@@ -244,6 +244,7 @@
             }
 
             if (type === 'carousel') {
+                const fullWidth = !!data.full_width;
                 return `
                     <div class="card">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -256,6 +257,10 @@
                         </div>
                         <label>Interval ms</label>
                         <input data-field="interval_ms" value="${escapeHtml(String(data.interval_ms || 3500))}">
+                        <label style="margin-top:8px; display:block;">
+                            <input type="checkbox" data-field="full_width" value="1" ${fullWidth ? 'checked' : ''}>
+                            Span full viewport width (otherwise stays in the centered content column)
+                        </label>
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                             <label style="margin:0;">Images JSON (array of {src,alt,href})</label>
                             <button type="button" onclick="openCarouselMediaPicker(this)">Add image from uploads…</button>
@@ -530,6 +535,7 @@
                 }
                 if (type === 'carousel') {
                     data.interval_ms = parseInt(card.querySelector('[data-field="interval_ms"]').value || '3500', 10);
+                    data.full_width = !!card.querySelector('[data-field="full_width"]')?.checked;
                     try {
                         data.images = JSON.parse(card.querySelector('[data-field="images_json"]').value || '[]');
                     } catch (e) {

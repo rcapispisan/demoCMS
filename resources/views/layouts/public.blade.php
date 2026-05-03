@@ -355,6 +355,14 @@
         .block-image img,
         .block-carousel img { border-radius: 10px; }
 
+        /* Carousel: optional edge-to-edge within the site content shell */
+        .block-carousel--fullwidth {
+            width: 100vw;
+            max-width: 100vw;
+            margin-left: calc(50% - 50vw);
+            margin-right: calc(50% - 50vw);
+        }
+
         .block-banner {
             max-width: 100%;
             margin-left: 0;
@@ -704,11 +712,72 @@
         .block-spacer { flex-shrink: 0; margin: 0; padding: 0; border: 0; overflow: hidden; }
         .block-spacer--br { line-height: 1; }
 
-        .carousel { position: relative; overflow: hidden; border: 1px solid #ddd; border-radius: 10px; background: #fff; }
-        .carousel-track { display: flex; transition: transform 400ms ease; }
-        .carousel-slide { min-width: 100%; }
-        .carousel-slide img { width: 100%; display: block; }
-        .carousel-controls { display: flex; gap: 8px; margin-top: 8px; }
+        .carousel {
+            position: relative;
+            overflow: hidden;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+        }
+        .carousel-track {
+            display: flex;
+            align-items: flex-start;
+            transition: transform 400ms ease;
+        }
+        .carousel-slide {
+            min-width: 100%;
+            flex-shrink: 0;
+        }
+        .carousel-slide a {
+            display: block;
+            line-height: 0;
+        }
+        .carousel-slide img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .carousel__arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 2;
+            width: 44px;
+            height: 44px;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 999px;
+            font-size: 26px;
+            line-height: 1;
+            font-weight: 300;
+            color: #fff;
+            background: rgba(15, 23, 42, 0.42);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.2s ease, background 0.2s ease;
+        }
+        .carousel__arrow--prev { left: 10px; }
+        .carousel__arrow--next { right: 10px; }
+        @media (hover: hover) and (pointer: fine) {
+            .carousel__arrow {
+                opacity: 0;
+            }
+            .carousel:hover .carousel__arrow {
+                opacity: 1;
+            }
+            .carousel__arrow:hover {
+                background: rgba(15, 23, 42, 0.62);
+            }
+        }
+        @media (hover: none), (pointer: coarse) {
+            .carousel__arrow {
+                opacity: 0.72;
+            }
+        }
     </style>
 </head>
 <body>
