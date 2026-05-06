@@ -153,10 +153,21 @@
 
     <div class="card" style="border-color:#fecaca;">
         <h2>Danger zone</h2>
-        <form method="post" action="{{ route('admin.pages.destroy', $page) }}" onsubmit="return confirm('Delete this page and all its versions? This cannot be undone.');">
+        <p class="muted" style="margin-top:4px;">
+            This deletes the page and <strong>all versions/history</strong>. To confirm, type the page title exactly:
+            <strong>{{ $page->title }}</strong>
+        </p>
+        @error('confirm_title')
+            <p style="color:#b91c1c; margin:8px 0 0;">{{ $message }}</p>
+        @enderror
+        <form method="post" action="{{ route('admin.pages.destroy', $page) }}" style="margin-top:10px;">
             @csrf
             @method('DELETE')
-            <button type="submit" style="background:#fee2e2; border-color:#fecaca; color:#991b1b;">Delete page</button>
+            <label>Type page title to confirm</label>
+            <input name="confirm_title" value="{{ old('confirm_title') }}" placeholder="{{ $page->title }}" autocomplete="off">
+            <p style="margin-top:10px;">
+                <button type="submit" style="background:#fee2e2; border-color:#fecaca; color:#991b1b;">Delete page</button>
+            </p>
         </form>
     </div>
 

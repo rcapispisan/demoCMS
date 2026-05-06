@@ -299,6 +299,18 @@ class PageController extends Controller
 
     public function destroy(Request $request, Page $page)
     {
+        $data = $request->validate([
+            'confirm_title' => ['required', 'string', 'max:255'],
+        ]);
+
+        $typed = mb_strtolower(trim((string) $data['confirm_title']));
+        $expected = mb_strtolower(trim((string) $page->title));
+        if ($typed !== $expected) {
+            return back()
+                ->withErrors(['confirm_title' => 'Type the exact page title to confirm deletion.'])
+                ->withInput();
+        }
+
         $page->delete();
 
         return redirect()->route('admin.pages.index')->with('status', 'Page deleted.');
