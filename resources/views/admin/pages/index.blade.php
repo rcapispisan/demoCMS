@@ -28,7 +28,14 @@
                                 <span class="pill">visible</span>
                             @endif
                         </td>
-                        <td><a href="{{ route('admin.pages.edit', $page) }}">Edit / Versions</a></td>
+                        <td style="white-space:nowrap;">
+                            <a href="{{ route('admin.pages.edit', $page) }}">Edit / Versions</a>
+                            <form method="post" action="{{ route('admin.pages.destroy', $page) }}" style="display:inline;" onsubmit="return confirm('Delete this page and all its versions? This cannot be undone.');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" style="margin-left:8px; background:#fee2e2; border-color:#fecaca; color:#991b1b;">Delete</button>
+                            </form>
+                        </td>
                     </tr>
                 @endforeach
             </tbody>

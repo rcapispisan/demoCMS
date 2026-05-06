@@ -138,6 +138,7 @@
                         <button type="button" onclick="addBlock('carousel')">Add carousel</button>
                         <button type="button" onclick="addBlock('banner')">Add banner</button>
                         <button type="button" onclick="addBlock('button')">Add button</button>
+                        <button type="button" onclick="addBlock('markdown')">Add markdown</button>
                         <button type="button" onclick="addBlock('html')">Add html</button>
                         <button type="button" onclick="addBlock('spacer')">Add spacer</button>
                     </div>
@@ -147,6 +148,15 @@
             </div>
 
             <button type="submit">Save as new version</button>
+        </form>
+    </div>
+
+    <div class="card" style="border-color:#fecaca;">
+        <h2>Danger zone</h2>
+        <form method="post" action="{{ route('admin.pages.destroy', $page) }}" onsubmit="return confirm('Delete this page and all its versions? This cannot be undone.');">
+            @csrf
+            @method('DELETE')
+            <button type="submit" style="background:#fee2e2; border-color:#fecaca; color:#991b1b;">Delete page</button>
         </form>
     </div>
 
@@ -343,6 +353,24 @@
                             Open link in new tab
                         </label>
                         <input type="hidden" data-type value="button">
+                    </div>
+                `;
+            }
+
+            if (type === 'markdown') {
+                return `
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="pill">markdown</span>
+                            <div>
+                                <button type="button" onclick="moveBlock(this, -1)">Up</button>
+                                <button type="button" onclick="moveBlock(this, 1)">Down</button>
+                                <button type="button" onclick="removeBlock(this)">Remove</button>
+                            </div>
+                        </div>
+                        <div class="muted" style="margin:0 0 8px;">Markdown (safe subset). Blank line = new paragraph. <strong>**bold**</strong>, <em>*italic*</em> or <em>_italic_</em>, <code style="font-size:12px;">[label](https://…)</code> links, lines starting with <code style="font-size:12px;">- </code> for bullets. Optional: [[p]]…[[/p]] and [[br]].</div>
+                        <textarea data-field="markdown" rows="10" maxlength="24000" placeholder="Intro paragraph.\n\nSecond **paragraph** with a [link](https://example.com).">${escapeHtml(data.markdown || '')}</textarea>
+                        <input type="hidden" data-type value="markdown">
                     </div>
                 `;
             }
@@ -548,6 +576,7 @@
                     data.href = card.querySelector('[data-field="href"]').value;
                     data.open_new_tab = !!card.querySelector('[data-field="open_new_tab"]')?.checked;
                 }
+                if (type === 'markdown') data.markdown = card.querySelector('[data-field="markdown"]').value;
                 if (type === 'html') data.html = card.querySelector('[data-field="html"]').value;
                 if (type === 'spacer') data.size = card.querySelector('[data-field="spacer_size"]').value;
 

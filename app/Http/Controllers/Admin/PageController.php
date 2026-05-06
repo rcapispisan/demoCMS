@@ -255,7 +255,7 @@ class PageController extends Controller
             'nav_order' => ['nullable', 'integer', 'min:0'],
             'hide_in_navigation' => ['nullable', 'boolean'],
             'blocks' => ['nullable', 'array'],
-            'blocks.*.type' => ['required_with:blocks', 'string', 'in:paragraph,image,carousel,html,spacer,banner,button'],
+            'blocks.*.type' => ['required_with:blocks', 'string', 'in:paragraph,image,carousel,markdown,html,spacer,banner,button'],
             'blocks.*.data' => ['nullable', 'array'],
         ]);
 
@@ -295,6 +295,13 @@ class PageController extends Controller
         $page->forceFill(['current_version_id' => $version->id])->save();
 
         return redirect()->route('admin.pages.edit', $page)->with('status', 'Saved as new version.');
+    }
+
+    public function destroy(Request $request, Page $page)
+    {
+        $page->delete();
+
+        return redirect()->route('admin.pages.index')->with('status', 'Page deleted.');
     }
 
     public function setCurrentVersion(Request $request, Page $page)

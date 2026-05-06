@@ -38,6 +38,7 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/pages/{page}', [AdminPageController::class, 'edit'])->name('admin.pages.edit');
     Route::post('/pages/{page}/versions', [AdminPageController::class, 'storeVersion'])->name('admin.pages.versions.store');
     Route::post('/pages/{page}/versions/current', [AdminPageController::class, 'setCurrentVersion'])->name('admin.pages.versions.setCurrent');
+    Route::delete('/pages/{page}', [AdminPageController::class, 'destroy'])->name('admin.pages.destroy');
 
     Route::get('/users', [UserController::class, 'index'])->name('admin.users.index');
     Route::get('/users/create', [UserController::class, 'create'])->name('admin.users.create');
