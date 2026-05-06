@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\PageBlock;
 use App\Models\PageTeamMember;
 use App\Models\PageVersion;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -105,6 +106,12 @@ class PageController extends Controller
             $blockPosition++;
         }
 
+        app(AuditLogger::class)->log('page.created', $page, 'created page', [
+            'slug' => $page->slug,
+            'page_template' => $page->page_template,
+            'initial_blocks' => $blockPosition,
+        ]);
+
         return redirect()->route('admin.pages.edit', $page)->with('status', 'Page created.');
     }
 
@@ -135,6 +142,10 @@ class PageController extends Controller
         ]);
 
         $page->forceFill(['page_template' => $data['page_template']])->save();
+
+        app(AuditLogger::class)->log('page.template.updated', $page, 'updated page template', [
+            'page_template' => $data['page_template'],
+        ]);
 
         return redirect()->route('admin.pages.edit', $page)->with('status', 'Page content type saved.');
     }
@@ -244,6 +255,8 @@ class PageController extends Controller
             }
         });
 
+        app(AuditLogger::class)->log('page.team.updated', $page, 'updated page team listing');
+
         return redirect()->route('admin.pages.edit', $page)->with('status', 'Team listing saved.');
     }
 
@@ -273,7 +286,12 @@ class PageController extends Controller
         ]);
 
         $blocks = $data['blocks'] ?? [];
+        $blockTypeCounts = [];
         foreach (array_values($blocks) as $i => $block) {
+            $t = (string) ($block['type'] ?? '');
+            if ($t !== '') {
+                $blockTypeCounts[$t] = ($blockTypeCounts[$t] ?? 0) + 1;
+            }
             $blockData = $block['data'] ?? [];
             foreach ($blockData as $key => $value) {
                 if (is_string($value)) {
@@ -294,6 +312,12 @@ class PageController extends Controller
 
         $page->forceFill(['current_version_id' => $version->id])->save();
 
+        app(AuditLogger::class)->log('page.version.saved', $page, 'saved new page version', [
+            'page_version_id' => $version->id,
+            'blocks_total' => count($blocks),
+            'block_types' => $blockTypeCounts,
+        ]);
+
         return redirect()->route('admin.pages.edit', $page)->with('status', 'Saved as new version.');
     }
 
@@ -312,6 +336,12 @@ class PageController extends Controller
         }
 
         $page->delete();
+
+        app(AuditLogger::class)->log('page.deleted', null, 'deleted page '.$page->title, [
+            'page_id' => $page->getKey(),
+            'slug' => $page->slug,
+            'title' => $page->title,
+        ]);
 
         return redirect()->route('admin.pages.index')->with('status', 'Page deleted.');
     }
