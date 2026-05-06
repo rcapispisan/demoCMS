@@ -315,7 +315,8 @@
         .block { width: 100%; }
 
         .block-paragraph,
-        .block-html {
+        .block-html,
+        .block-markup {
             max-width: 100%;
             margin-left: 0;
             margin-right: 0;
@@ -325,22 +326,27 @@
         }
         .block-paragraph { white-space: normal; }
         .block-html h1, .block-html h2, .block-html h3,
-        .block-html p, .block-html ul, .block-html ol, .block-html li {
+        .block-html p, .block-html ul, .block-html ol, .block-html li,
+        .block-markup h1, .block-markup h2, .block-markup h3,
+        .block-markup p, .block-markup ul, .block-markup ol, .block-markup li {
             color: inherit;
         }
-        .block-html h1 {
+        .block-html h1,
+        .block-markup h1 {
             margin: 0 0 10px;
             font-size: 22px;
             line-height: 1.18;
             letter-spacing: 0.01em;
         }
-        .block-html h2 {
+        .block-html h2,
+        .block-markup h2 {
             margin: 16px 0 8px;
             font-size: 16px;
             line-height: 1.22;
             letter-spacing: 0.02em;
         }
-        .block-html h3 {
+        .block-html h3,
+        .block-markup h3 {
             margin: 0 0 12px;
             font-size: 14px;
             line-height: 1.3;
@@ -460,7 +466,8 @@
 
         @media (max-width: 640px) {
             .block-paragraph,
-            .block-html { font-size: 14px; line-height: 1.7; }
+            .block-html,
+            .block-markup { font-size: 14px; line-height: 1.7; }
         }
 
         .site-footer {

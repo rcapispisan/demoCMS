@@ -255,7 +255,7 @@ class PageController extends Controller
             'nav_order' => ['nullable', 'integer', 'min:0'],
             'hide_in_navigation' => ['nullable', 'boolean'],
             'blocks' => ['nullable', 'array'],
-            'blocks.*.type' => ['required_with:blocks', 'string', 'in:paragraph,image,carousel,html,spacer,banner,button'],
+            'blocks.*.type' => ['required_with:blocks', 'string', 'in:paragraph,image,carousel,html,markup,spacer,banner,button'],
             'blocks.*.data' => ['nullable', 'array'],
         ]);
 

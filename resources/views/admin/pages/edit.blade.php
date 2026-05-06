@@ -138,6 +138,7 @@
                         <button type="button" onclick="addBlock('carousel')">Add carousel</button>
                         <button type="button" onclick="addBlock('banner')">Add banner</button>
                         <button type="button" onclick="addBlock('button')">Add button</button>
+                        <button type="button" onclick="addBlock('markup')">Add markup</button>
                         <button type="button" onclick="addBlock('html')">Add html</button>
                         <button type="button" onclick="addBlock('spacer')">Add spacer</button>
                     </div>
@@ -347,6 +348,24 @@
                 `;
             }
 
+            if (type === 'markup') {
+                return `
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="pill">markup</span>
+                            <div>
+                                <button type="button" onclick="moveBlock(this, -1)">Up</button>
+                                <button type="button" onclick="moveBlock(this, 1)">Down</button>
+                                <button type="button" onclick="removeBlock(this)">Remove</button>
+                            </div>
+                        </div>
+                        <div class="muted" style="margin:0 0 8px;">Plain <strong>markup</strong>, not raw HTML. Blank line = new paragraph. <strong>**bold**</strong>, <em>*italic*</em> or <em>_italic_</em>, <code style="font-size:12px;">[label](https://…)</code> links, lines starting with <code style="font-size:12px;">- </code> for bullets. Optional: [[p]]…[[/p]] and [[br]] like the HTML block.</div>
+                        <textarea data-field="markup" rows="10" maxlength="24000" placeholder="Intro paragraph, then a blank line, then **bold** or a [link](https://example.com).">${escapeHtml(data.markup || '')}</textarea>
+                        <input type="hidden" data-type value="markup">
+                    </div>
+                `;
+            }
+
             // html
             return `
                 <div class="card">
@@ -548,6 +567,7 @@
                     data.href = card.querySelector('[data-field="href"]').value;
                     data.open_new_tab = !!card.querySelector('[data-field="open_new_tab"]')?.checked;
                 }
+                if (type === 'markup') data.markup = card.querySelector('[data-field="markup"]').value;
                 if (type === 'html') data.html = card.querySelector('[data-field="html"]').value;
                 if (type === 'spacer') data.size = card.querySelector('[data-field="spacer_size"]').value;
 
