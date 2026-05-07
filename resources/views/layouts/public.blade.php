@@ -185,7 +185,7 @@
             flex-direction: column;
             align-items: center;
             text-align: center;
-            width: clamp(340px, 52vw, 760px);
+            width: clamp(340px, 46vw, 620px);
         }
 
         /* Subtle 3D extrude — typography only (logo unchanged) */
@@ -194,7 +194,7 @@
             /* Slightly darker white to reduce glare */
             color: rgba(255, 255, 255, 0.92);
             font-weight: 700;
-            letter-spacing: 3px;
+            letter-spacing: 6px;
             text-transform: none;
             font-size: 38px;
             line-height: 1.05;
@@ -211,7 +211,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 30px;
+            gap: 22px;
             width: 100%;
         }
         .brand__sub::before,
