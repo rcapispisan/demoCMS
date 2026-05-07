@@ -144,21 +144,28 @@
         }
 
         .brand {
-            display: flex;
+            --brand-mark-size: 68px;
+            display: grid;
+            grid-template-columns: var(--brand-mark-size) 1fr var(--brand-mark-size);
             align-items: center;
-            justify-content: center;
-            gap: 18px;
+            column-gap: 18px;
             margin: 0 auto 10px;
+        }
+        .brand::after {
+            content: "";
+            width: var(--brand-mark-size);
+            height: 1px;
         }
 
         .brand__mark {
-            width: 68px;
-            height: 68px;
+            width: var(--brand-mark-size);
+            height: var(--brand-mark-size);
             border-radius: 999px;
             background: rgba(255,255,255,0.94);
             display: grid;
             place-items: center;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            justify-self: start;
         }
 
         .brand__mark svg { width: 36px; height: 36px; color: #0b1f3d; }
@@ -185,6 +192,7 @@
             flex-direction: column;
             align-items: center;
             text-align: center;
+            justify-self: center;
         }
 
         /* Subtle 3D extrude — typography only (logo unchanged) */
