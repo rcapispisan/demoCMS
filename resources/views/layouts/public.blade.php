@@ -147,13 +147,13 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 14px;
+            gap: 18px;
             margin: 0 auto 10px;
         }
 
         .brand__mark {
-            width: 54px;
-            height: 54px;
+            width: 68px;
+            height: 68px;
             border-radius: 999px;
             background: rgba(255,255,255,0.94);
             display: grid;
@@ -161,7 +161,7 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
         }
 
-        .brand__mark svg { width: 30px; height: 30px; color: #0b1f3d; }
+        .brand__mark svg { width: 36px; height: 36px; color: #0b1f3d; }
         .brand__logo { width: 100%; height: 100%; object-fit: contain; border-radius: 999px; display: block; }
 
         .brand__mark--placeholder {
@@ -193,14 +193,11 @@
             /* Slightly darker white to reduce glare */
             color: rgba(255, 255, 255, 0.92);
             font-weight: 700;
-            letter-spacing: 2px;
+            letter-spacing: 3px;
             text-transform: none;
-            font-size: 35px;
+            font-size: 38px;
             line-height: 1.05;
-            text-shadow:
-                1px 1px 0 #b8b8b8,
-                2px 2px 0 #8e8e8e,
-                3px 3px 10px rgba(0, 0, 0, 0.26);
+            text-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
         }
         .brand__sub {
             font-family: "Trajan Pro", "Cinzel", "Times New Roman", Times, serif;
@@ -209,13 +206,11 @@
             text-transform: none;
             margin-top: 10px;
             font-size: 12px;
-            text-shadow:
-                1px 1px 0 #9b9b9b,
-                2px 2px 6px rgba(0, 0, 0, 0.22);
+            text-shadow: 0 6px 14px rgba(0, 0, 0, 0.42);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 16px;
+            gap: 22px;
             width: 100%;
         }
         .brand__sub::before,
