@@ -118,6 +118,27 @@
             box-sizing: border-box;
         }
 
+        /* Laravel pagination (fix huge Prev/Next icons on Logs) */
+        nav[role="navigation"][aria-label="Pagination Navigation"] svg {
+            width: 14px !important;
+            height: 14px !important;
+            max-width: 14px !important;
+            max-height: 14px !important;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        nav[role="navigation"][aria-label="Pagination Navigation"] a,
+        nav[role="navigation"][aria-label="Pagination Navigation"] span {
+            font-size: 12px;
+            line-height: 1.2;
+        }
+        nav[role="navigation"][aria-label="Pagination Navigation"] a {
+            text-decoration: none;
+        }
+        nav[role="navigation"][aria-label="Pagination Navigation"] a:hover {
+            text-decoration: underline;
+        }
+
         .media-picker-backdrop {
             display: none;
             position: fixed;
