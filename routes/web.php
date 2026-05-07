@@ -27,6 +27,11 @@ Route::post('/reset-password', [ResetPasswordController::class, 'update'])->name
 Route::get('/invite/{token}', [AcceptInvitationController::class, 'show'])->name('invite.accept.show');
 Route::post('/invite/{token}', [AcceptInvitationController::class, 'store'])->name('invite.accept.store');
 
+// Legacy WordPress author pages → redirect to Our Lawyers
+Route::get('/author/{any?}', function () {
+    return redirect()->route('public.page.slug', ['slug' => 'our-lawyers'], 301);
+})->where('any', '.*');
+
 Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/', fn () => redirect()->route('admin.pages.index'))->name('admin.home');
 
