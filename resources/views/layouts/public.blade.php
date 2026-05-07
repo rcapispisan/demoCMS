@@ -185,7 +185,6 @@
             flex-direction: column;
             align-items: center;
             text-align: center;
-            width: clamp(340px, 46vw, 620px);
         }
 
         /* Subtle 3D extrude — typography only (logo unchanged) */
@@ -212,7 +211,7 @@
             align-items: center;
             justify-content: center;
             gap: 14px;
-            width: 100%;
+            width: fit-content;
         }
         .brand__sub::before,
         .brand__sub::after {
