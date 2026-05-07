@@ -129,6 +129,11 @@
                 </div>
             </div>
 
+            <label style="margin-top:8px; display:block;">
+                <input type="checkbox" name="hide_page_title" value="1" {{ old('hide_page_title', $page->hide_page_title) ? 'checked' : '' }}>
+                Hide public page title (<code>&lt;h1&gt;</code>) — use HTML / Markdown blocks for your own heading
+            </label>
+
             <div class="card" style="background:#fafafa;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <strong>Blocks</strong>

@@ -13,6 +13,7 @@ class Page extends Model
         'title',
         'nav_order',
         'hide_in_navigation',
+        'hide_page_title',
         'page_template',
         'current_version_id',
     ];
@@ -21,6 +22,7 @@ class Page extends Model
     {
         return [
             'hide_in_navigation' => 'boolean',
+            'hide_page_title' => 'boolean',
         ];
     }
 

@@ -5,7 +5,9 @@
 
 <x-public-layout :title="$version->display_title ?: $version->title" :navPages="$navPages" :currentNavSlug="$page->slug">
     <div class="page-content">
-        <h1>{{ $version->display_title ?: $version->title }}</h1>
+        @if (! ($page->hide_page_title ?? false))
+            <h1>{{ $version->display_title ?: $version->title }}</h1>
+        @endif
 
         {{-- Template body supports a single [[content]] slot for now --}}
         @php

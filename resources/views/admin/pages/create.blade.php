@@ -35,6 +35,11 @@
                 </div>
             </div>
 
+            <label style="margin-top:8px; display:block;">
+                <input type="checkbox" name="hide_page_title" value="1" {{ old('hide_page_title') ? 'checked' : '' }}>
+                Hide public page title (<code>&lt;h1&gt;</code>) — use HTML / Markdown blocks for your own heading
+            </label>
+
             <label>Page content type</label>
             <select name="page_template" id="page_template">
                 <option value="standard" {{ $tplOld === 'standard' ? 'selected' : '' }}>Standard (content blocks on the next screen)</option>

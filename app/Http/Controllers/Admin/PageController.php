@@ -39,6 +39,7 @@ class PageController extends Controller
             'slug' => ['nullable', 'string', 'max:255'],
             'nav_order' => ['nullable', 'integer', 'min:0'],
             'hide_in_navigation' => ['nullable', 'boolean'],
+            'hide_page_title' => ['nullable', 'boolean'],
             'page_template' => ['required', 'string', Rule::in(['standard', 'lawyers'])],
             'add_initial_spacer' => ['nullable', 'boolean'],
             'initial_spacer_size' => ['nullable', 'string', 'in:br,8,12,16,24,32,48,64,96,128,200'],
@@ -58,6 +59,7 @@ class PageController extends Controller
             'slug' => $slug,
             'nav_order' => (int) ($data['nav_order'] ?? 0),
             'hide_in_navigation' => (bool) ($data['hide_in_navigation'] ?? false),
+            'hide_page_title' => (bool) ($data['hide_page_title'] ?? false),
             'page_template' => $data['page_template'],
         ]);
 
@@ -109,6 +111,7 @@ class PageController extends Controller
         app(AuditLogger::class)->log('page.created', $page, 'created page', [
             'slug' => $page->slug,
             'page_template' => $page->page_template,
+            'hide_page_title' => (bool) $page->hide_page_title,
             'initial_blocks' => $blockPosition,
         ]);
 
@@ -267,6 +270,7 @@ class PageController extends Controller
             'display_title' => ['nullable', 'string', 'max:255'],
             'nav_order' => ['nullable', 'integer', 'min:0'],
             'hide_in_navigation' => ['nullable', 'boolean'],
+            'hide_page_title' => ['nullable', 'boolean'],
             'blocks' => ['nullable', 'array'],
             'blocks.*.type' => ['required_with:blocks', 'string', 'in:paragraph,image,carousel,markdown,html,spacer,banner,button'],
             'blocks.*.data' => ['nullable', 'array'],
@@ -276,6 +280,7 @@ class PageController extends Controller
             'title' => $data['title'],
             'nav_order' => (int) ($data['nav_order'] ?? $page->nav_order),
             'hide_in_navigation' => (bool) ($data['hide_in_navigation'] ?? false),
+            'hide_page_title' => (bool) ($data['hide_page_title'] ?? false),
         ])->save();
 
         $version = PageVersion::create([
@@ -316,6 +321,7 @@ class PageController extends Controller
             'page_version_id' => $version->id,
             'blocks_total' => count($blocks),
             'block_types' => $blockTypeCounts,
+            'hide_page_title' => (bool) $page->hide_page_title,
         ]);
 
         return redirect()->route('admin.pages.edit', $page)->with('status', 'Saved as new version.');
