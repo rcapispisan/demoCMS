@@ -5,7 +5,7 @@ namespace App\Support;
 /**
  * Lightweight Markdown-like renderer for page blocks (not raw HTML).
  * Supports paragraphs (blank line), line breaks (single newline), **bold**, *italic* / _italic_,
- * [label](url) links, headings (#/##/###), horizontal rules (---/***/___), blockquotes (> ),
+ * [label](url) links, headings (#/##/###), horizontal rules (---, ***, ___), blockquotes (> ),
  * inline code (`code`), and lists ("- " / "* " / "+ " / "1. "). Output is sanitized (safe tags only).
  */
 final class PageMarkdown
