@@ -5,7 +5,8 @@ namespace App\Support;
 /**
  * Lightweight Markdown-like renderer for page blocks (not raw HTML).
  * Supports paragraphs (blank line), line breaks (single newline), **bold**, *italic* / _italic_,
- * [label](url) links, headings (#/##/###), and "- " / "1. " lists. Output is sanitized (safe tags only).
+ * [label](url) links, headings (#/##/###), horizontal rules (---/***/___), blockquotes (> ),
+ * inline code (`code`), and lists ("- " / "* " / "+ " / "1. "). Output is sanitized (safe tags only).
  */
 final class PageMarkdown
 {
@@ -24,8 +25,18 @@ final class PageMarkdown
                 continue;
             }
 
+            if (self::isHorizontalRule($block)) {
+                $html .= '<hr>';
+                continue;
+            }
+
             if ($h = self::renderHeading($block)) {
                 $html .= $h;
+                continue;
+            }
+
+            if (self::isBlockquoteBlock($block)) {
+                $html .= self::renderBlockquote($block);
                 continue;
             }
 
@@ -39,6 +50,16 @@ final class PageMarkdown
         }
 
         return self::sanitize($html);
+    }
+
+    private static function isHorizontalRule(string $block): bool
+    {
+        if (str_contains($block, "\n")) {
+            return false;
+        }
+
+        $s = trim($block);
+        return $s === '---' || $s === '***' || $s === '___';
     }
 
     private static function renderHeading(string $block): ?string
@@ -71,7 +92,23 @@ final class PageMarkdown
             return false;
         }
         foreach ($nonEmpty as $line) {
-            if (! str_starts_with($line, '- ')) {
+            if (! (str_starts_with($line, '- ') || str_starts_with($line, '* ') || str_starts_with($line, '+ '))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function isBlockquoteBlock(string $block): bool
+    {
+        $lines = preg_split("/\n/", $block) ?: [];
+        $nonEmpty = array_values(array_filter(array_map('trim', $lines), static fn (string $l): bool => $l !== ''));
+        if ($nonEmpty === []) {
+            return false;
+        }
+        foreach ($nonEmpty as $line) {
+            if (! str_starts_with($line, '> ')) {
                 return false;
             }
         }
@@ -104,9 +141,12 @@ final class PageMarkdown
             if ($line === '') {
                 continue;
             }
-            if (str_starts_with($line, '- ')) {
-                $inner = self::inlineMarkdown(substr($line, 2));
-                $html .= '<li>'.$inner.'</li>';
+            foreach (['- ', '* ', '+ '] as $prefix) {
+                if (str_starts_with($line, $prefix)) {
+                    $inner = self::inlineMarkdown(substr($line, 2));
+                    $html .= '<li>'.$inner.'</li>';
+                    break;
+                }
             }
         }
         $html .= '</ul>';
@@ -131,6 +171,29 @@ final class PageMarkdown
         $html .= '</ol>';
 
         return $html;
+    }
+
+    private static function renderBlockquote(string $block): string
+    {
+        $lines = preg_split("/\n/", $block) ?: [];
+        $inner = '';
+        $first = true;
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+            if (str_starts_with($line, '> ')) {
+                $content = substr($line, 2);
+                if (! $first) {
+                    $inner .= '<br>';
+                }
+                $inner .= self::inlineMarkdown($content);
+                $first = false;
+            }
+        }
+
+        return '<blockquote><p>'.$inner.'</p></blockquote>';
     }
 
     private static function renderParagraph(string $block): string
@@ -166,8 +229,26 @@ final class PageMarkdown
             $text
         ) ?? $text;
 
+        // Inline code segments
+        $codes = [];
+        $text = preg_replace_callback(
+            '/`([^`\n]{1,2000})`/u',
+            static function (array $m) use (&$codes): string {
+                $id = count($codes);
+                $codes[] = $m[1];
+
+                return '{{{PC'.$id.'}}}';
+            },
+            $text
+        ) ?? $text;
+
         $text = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $text = self::applyEmStrong($text);
+
+        for ($i = count($codes) - 1; $i >= 0; $i--) {
+            $codeEscaped = htmlspecialchars($codes[$i], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $text = str_replace('{{{PC'.$i.'}}}', '<code>'.$codeEscaped.'</code>', $text);
+        }
 
         for ($i = count($links) - 1; $i >= 0; $i--) {
             $link = $links[$i];
@@ -214,11 +295,11 @@ final class PageMarkdown
     private static function sanitize(string $html): string
     {
         // No newline normalization needed; we generate explicit tags.
-        $allowed = '<a><br><p><strong><em><ul><ol><li><span><h1><h2><h3>';
+        $allowed = '<a><br><p><strong><em><ul><ol><li><span><h1><h2><h3><hr><blockquote><code>';
         $html = strip_tags($html, $allowed);
 
         // Strip attributes from all tags except anchors (we rebuild anchors).
-        $html = preg_replace('/<(\/?)(br|p|strong|em|ul|ol|li|span|h1|h2|h3)([^>]*)>/i', '<$1$2>', $html) ?? $html;
+        $html = preg_replace('/<(\/?)(br|p|strong|em|ul|ol|li|span|h1|h2|h3|hr|blockquote|code)([^>]*)>/i', '<$1$2>', $html) ?? $html;
 
         // Rebuild anchors with only a safe href.
         $html = preg_replace_callback(
