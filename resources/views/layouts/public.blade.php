@@ -203,7 +203,7 @@
         .brand__sub {
             font-family: "Trajan Pro", "Cinzel", "Times New Roman", Times, serif;
             color: rgba(255, 255, 255, 0.9);
-            letter-spacing: 6px;
+            letter-spacing: 4.5px;
             text-transform: none;
             margin-top: 10px;
             font-size: 12px;
@@ -211,14 +211,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 22px;
+            gap: 20px;
             width: 100%;
         }
         .brand__sub::before,
         .brand__sub::after {
             content: "";
             height: 1px;
-            flex: 0 0 clamp(24px, 6vw, 92px);
+            flex: 0 0 clamp(20px, 5vw, 74px);
             background: rgba(255, 255, 255, 0.58);
             box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
             opacity: 0.9;
