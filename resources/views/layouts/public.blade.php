@@ -13,6 +13,7 @@
             --text: #0f172a;
             --muted: #475569;
             --white: #ffffff;
+            --content-max: 960px;
         }
 
         html, body {
@@ -149,6 +150,8 @@
             grid-template-columns: var(--brand-mark-size) 1fr var(--brand-mark-size);
             align-items: center;
             column-gap: 18px;
+            max-width: var(--content-max);
+            width: 100%;
             margin: 0 auto 10px;
         }
         .brand::after {
@@ -268,7 +271,6 @@
 
         .site-main { flex: 1; }
         .content {
-            --content-max: 960px;
             max-width: 1120px;
             min-width: 320px;
             margin: 0 auto;
