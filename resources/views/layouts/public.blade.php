@@ -194,7 +194,7 @@
             /* Slightly darker white to reduce glare */
             color: rgba(255, 255, 255, 0.92);
             font-weight: 700;
-            letter-spacing: 11px;
+            letter-spacing: 12px;
             text-transform: none;
             font-size: 38px;
             line-height: 1.05;
