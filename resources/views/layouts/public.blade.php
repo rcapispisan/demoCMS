@@ -194,7 +194,7 @@
             /* Slightly darker white to reduce glare */
             color: rgba(255, 255, 255, 0.92);
             font-weight: 700;
-            letter-spacing: 6px;
+            letter-spacing: 9px;
             text-transform: none;
             font-size: 38px;
             line-height: 1.05;
@@ -218,7 +218,7 @@
         .brand__sub::after {
             content: "";
             height: 1px;
-            flex: 1 1 auto;
+            flex: 0 0 clamp(24px, 6vw, 92px);
             background: rgba(255, 255, 255, 0.58);
             box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
             opacity: 0.9;
