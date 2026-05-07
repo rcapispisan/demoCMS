@@ -27,6 +27,20 @@
             line-height: 1.5;
         }
 
+        /* Trajan Pro (self-hosted). Put the files in public/fonts/. */
+        @font-face {
+            font-family: "Trajan Pro";
+            src:
+                url("/fonts/trajan-pro-bold.eot");
+            src:
+                url("/fonts/trajan-pro-bold.eot?#iefix") format("embedded-opentype"),
+                url("/fonts/trajan-pro-bold.woff") format("woff"),
+                url("/fonts/trajan-pro-bold.ttf") format("truetype");
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
         a { color: inherit; }
 
         .site-shell { min-height: 100vh; display: flex; flex-direction: column; }
@@ -166,16 +180,22 @@
             padding: 0 4px;
         }
 
-        .brand__text { text-align: left; }
+        .brand__text {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
 
         /* Subtle 3D extrude — typography only (logo unchanged) */
         .brand__name {
+            font-family: "Trajan Pro", "Cinzel", "Times New Roman", Times, serif;
             /* Slightly darker white to reduce glare */
             color: rgba(255, 255, 255, 0.92);
-            font-weight: 800;
+            font-weight: 700;
             letter-spacing: 2px;
             text-transform: none;
-            font-size: 34px;
+            font-size: 35px;
             line-height: 1.05;
             text-shadow:
                 1px 1px 0 #b8b8b8,
@@ -183,14 +203,32 @@
                 3px 3px 10px rgba(0, 0, 0, 0.26);
         }
         .brand__sub {
+            font-family: "Trajan Pro", "Cinzel", "Times New Roman", Times, serif;
             color: rgba(255, 255, 255, 0.9);
             letter-spacing: 6px;
             text-transform: none;
             margin-top: 10px;
-            font-size: 11px;
+            font-size: 12px;
             text-shadow:
                 1px 1px 0 #9b9b9b,
                 2px 2px 6px rgba(0, 0, 0, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            width: 100%;
+        }
+        .brand__sub::before,
+        .brand__sub::after {
+            content: "";
+            height: 1px;
+            flex: 1 1 auto;
+            background: rgba(255, 255, 255, 0.58);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+            opacity: 0.9;
+        }
+        .brand__sub-text {
+            display: inline-block;
         }
         .primary-nav {
             margin-top: 22px;
@@ -837,7 +875,7 @@
                                     <div class="brand__name">{{ $brandTitle }}</div>
                                 @endif
                                 @if ($brandSub !== '')
-                                    <div class="brand__sub">{{ $brandSub }}</div>
+                                    <div class="brand__sub"><span class="brand__sub-text">{{ $brandSub }}</span></div>
                                 @endif
                             </div>
                         @endif
