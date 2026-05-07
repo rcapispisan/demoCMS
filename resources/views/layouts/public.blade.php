@@ -218,7 +218,7 @@
         .brand__sub::after {
             content: "";
             height: 1px;
-            flex: 0 0 clamp(20px, 5vw, 74px);
+            flex: 0 0 clamp(18px, 4.5vw, 66px);
             background: rgba(255, 255, 255, 0.58);
             box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
             opacity: 0.9;
