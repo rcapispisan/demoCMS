@@ -194,7 +194,7 @@
             /* Slightly darker white to reduce glare */
             color: rgba(255, 255, 255, 0.92);
             font-weight: 700;
-            letter-spacing: 9px;
+            letter-spacing: 11px;
             text-transform: none;
             font-size: 38px;
             line-height: 1.05;
@@ -203,7 +203,7 @@
         .brand__sub {
             font-family: "Trajan Pro", "Cinzel", "Times New Roman", Times, serif;
             color: rgba(255, 255, 255, 0.9);
-            letter-spacing: 4.5px;
+            letter-spacing: 3.5px;
             text-transform: none;
             margin-top: 10px;
             font-size: 12px;
@@ -211,7 +211,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 20px;
+            gap: 14px;
             width: 100%;
         }
         .brand__sub::before,
