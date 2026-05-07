@@ -39,6 +39,12 @@
                                 <div class="lawyer-dialog__chrome">
                                     <button type="button" class="lawyer-dialog__close" aria-label="Close">&times;</button>
                                     <div class="lawyer-dialog__body blocks">
+                                        @if ($name !== '')
+                                            <h1>{{ $name }}</h1>
+                                        @endif
+                                        @if ($position !== '')
+                                            <h3><i>{{ $position }}</i></h3>
+                                        @endif
                                         {!! $html !!}
                                     </div>
                                 </div>
