@@ -5,7 +5,7 @@ namespace App\Support;
 /**
  * Lightweight Markdown-like renderer for page blocks (not raw HTML).
  * Supports paragraphs (blank line), line breaks (single newline), **bold**, *italic* / _italic_,
- * [label](url) links, and "- " bullet lists. Output is sanitized via LimitedHtml.
+ * [label](url) links, headings (#/##/###), and "- " / "1. " lists. Output is sanitized (safe tags only).
  */
 final class PageMarkdown
 {
@@ -23,14 +23,44 @@ final class PageMarkdown
             if ($block === '') {
                 continue;
             }
+
+            if ($h = self::renderHeading($block)) {
+                $html .= $h;
+                continue;
+            }
+
             if (self::isBulletBlock($block)) {
                 $html .= self::renderBulletList($block);
+            } elseif (self::isOrderedListBlock($block)) {
+                $html .= self::renderOrderedList($block);
             } else {
                 $html .= self::renderParagraph($block);
             }
         }
 
-        return LimitedHtml::sanitize($html);
+        return self::sanitize($html);
+    }
+
+    private static function renderHeading(string $block): ?string
+    {
+        if (! preg_match('/^(#{1,3})\s+(.+)$/', $block, $m)) {
+            return null;
+        }
+
+        // Only treat as heading if it's a single-line block.
+        if (str_contains($block, "\n")) {
+            return null;
+        }
+
+        $level = strlen($m[1]);
+        $text = trim((string) $m[2]);
+        if ($text === '') {
+            return null;
+        }
+
+        $tag = $level === 1 ? 'h1' : ($level === 2 ? 'h2' : 'h3');
+
+        return '<'.$tag.'>'.self::inlineMarkdown($text).'</'.$tag.'>';
     }
 
     private static function isBulletBlock(string $block): bool
@@ -42,6 +72,22 @@ final class PageMarkdown
         }
         foreach ($nonEmpty as $line) {
             if (! str_starts_with($line, '- ')) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function isOrderedListBlock(string $block): bool
+    {
+        $lines = preg_split("/\n/", $block) ?: [];
+        $nonEmpty = array_values(array_filter(array_map('trim', $lines), static fn (string $l): bool => $l !== ''));
+        if ($nonEmpty === []) {
+            return false;
+        }
+        foreach ($nonEmpty as $line) {
+            if (! preg_match('/^\d+\.\s+/', $line)) {
                 return false;
             }
         }
@@ -64,6 +110,25 @@ final class PageMarkdown
             }
         }
         $html .= '</ul>';
+
+        return $html;
+    }
+
+    private static function renderOrderedList(string $block): string
+    {
+        $lines = preg_split("/\n/", $block) ?: [];
+        $html = '<ol>';
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+            if (preg_match('/^\d+\.\s+(.+)$/', $line, $m)) {
+                $inner = self::inlineMarkdown($m[1]);
+                $html .= '<li>'.$inner.'</li>';
+            }
+        }
+        $html .= '</ol>';
 
         return $html;
     }
@@ -144,6 +209,44 @@ final class PageMarkdown
         }
 
         return true;
+    }
+
+    private static function sanitize(string $html): string
+    {
+        // No newline normalization needed; we generate explicit tags.
+        $allowed = '<a><br><p><strong><em><ul><ol><li><span><h1><h2><h3>';
+        $html = strip_tags($html, $allowed);
+
+        // Strip attributes from all tags except anchors (we rebuild anchors).
+        $html = preg_replace('/<(\/?)(br|p|strong|em|ul|ol|li|span|h1|h2|h3)([^>]*)>/i', '<$1$2>', $html) ?? $html;
+
+        // Rebuild anchors with only a safe href.
+        $html = preg_replace_callback(
+            '/<a\b([^>]*)>(.*?)<\/a>/is',
+            static function (array $m): string {
+                $attrs = $m[1] ?? '';
+                $inner = $m[2] ?? '';
+
+                if (! preg_match('/href\s*=\s*(\"|\')(.*?)\1/i', $attrs, $hm)) {
+                    return $inner;
+                }
+
+                $href = trim((string) ($hm[2] ?? ''));
+                if ($href === '') {
+                    return $inner;
+                }
+
+                $lower = strtolower($href);
+                if (str_starts_with($lower, 'javascript:') || str_starts_with($lower, 'data:')) {
+                    return $inner;
+                }
+
+                return '<a href="'.e($href).'">'.$inner.'</a>';
+            },
+            $html
+        ) ?? $html;
+
+        return $html;
     }
 }
 
