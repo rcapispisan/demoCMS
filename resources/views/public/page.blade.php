@@ -39,8 +39,20 @@
                 var slides = root.querySelectorAll('[data-carousel-slide]');
                 if (!track || slides.length === 0) return;
 
-                var idx = 0;
-                var intervalMs = parseInt(root.getAttribute('data-interval-ms') || '3500', 10);
+                var looping = root.getAttribute('data-carousel-loop') === '1';
+                var n = parseInt(root.getAttribute('data-carousel-real-count') || '0', 10);
+                var intervalMs = parseInt(root.getAttribute('data-interval-ms') || '5000', 10);
+
+                var idx = looping ? 1 : 0;
+                var timer = null;
+                var jumpLock = false;
+
+                function renderInstant() {
+                    track.classList.add('carousel-track--instant');
+                    track.style.transform = 'translateX(' + (-idx * 100) + '%)';
+                    void track.offsetWidth;
+                    track.classList.remove('carousel-track--instant');
+                }
 
                 function render() {
                     if (slides.length === 0) return;
@@ -49,11 +61,32 @@
 
                 function next() {
                     if (slides.length <= 1) return;
+                    if (looping && n > 1) {
+                        idx++;
+                        if (idx > n + 1) {
+                            idx = n + 1;
+                        }
+                        render();
+                        return;
+                    }
                     idx = (idx + 1) % slides.length;
                     render();
                 }
 
-                var timer = null;
+                function prev() {
+                    if (slides.length <= 1) return;
+                    if (looping && n > 1) {
+                        idx--;
+                        if (idx < 0) {
+                            idx = 0;
+                        }
+                        render();
+                        return;
+                    }
+                    idx = (idx - 1 + slides.length) % slides.length;
+                    render();
+                }
+
                 function start() {
                     if (slides.length <= 1) return;
                     stop();
@@ -64,19 +97,33 @@
                     timer = null;
                 }
 
+                track.addEventListener('transitionend', function (e) {
+                    if (!looping || n <= 1 || jumpLock) return;
+                    if (e.target !== track || e.propertyName !== 'transform') return;
+                    if (idx === n + 1) {
+                        jumpLock = true;
+                        idx = 1;
+                        renderInstant();
+                        jumpLock = false;
+                    } else if (idx === 0) {
+                        jumpLock = true;
+                        idx = n;
+                        renderInstant();
+                        jumpLock = false;
+                    }
+                });
+
                 root.querySelectorAll('[data-carousel-prev]').forEach(function(btn) {
                     btn.addEventListener('click', function() {
                         if (slides.length <= 1) return;
-                        idx = (idx - 1 + slides.length) % slides.length;
-                        render();
+                        prev();
                         start();
                     });
                 });
                 root.querySelectorAll('[data-carousel-next]').forEach(function(btn) {
                     btn.addEventListener('click', function() {
                         if (slides.length <= 1) return;
-                        idx = (idx + 1) % slides.length;
-                        render();
+                        next();
                         start();
                     });
                 });

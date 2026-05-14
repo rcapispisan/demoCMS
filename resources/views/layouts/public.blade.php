@@ -781,9 +781,14 @@
             align-items: flex-start;
             transition: transform 400ms ease;
         }
+        .carousel-track.carousel-track--instant {
+            transition: none;
+        }
         .carousel-slide {
+            flex: 0 0 100%;
             min-width: 100%;
             flex-shrink: 0;
+            box-sizing: border-box;
         }
         .carousel-slide a {
             display: block;
@@ -793,6 +798,25 @@
             width: 100%;
             height: auto;
             display: block;
+        }
+        /* Narrow screens: match viewport width + letterbox tall images so nothing is cropped. */
+        @media (max-width: 768px) {
+            .block-carousel:not(.block-carousel--fullwidth) {
+                width: 100vw;
+                max-width: 100vw;
+                margin-left: calc(50% - 50vw);
+                margin-right: calc(50% - 50vw);
+            }
+            .block-carousel:not(.block-carousel--fullwidth) .carousel,
+            .block-carousel:not(.block-carousel--fullwidth) .carousel-slide img {
+                border-radius: 0;
+            }
+            .carousel-slide img {
+                max-height: min(78vh, 920px);
+                object-fit: contain;
+                margin: 0 auto;
+                background: rgba(241, 245, 249, 0.65);
+            }
         }
         .carousel__arrow {
             position: absolute;
