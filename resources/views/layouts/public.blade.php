@@ -145,36 +145,44 @@
         }
 
         .brand {
-            --brand-mark-size: 68px;
-            display: grid;
-            grid-template-columns: var(--brand-mark-size) 1fr var(--brand-mark-size);
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            column-gap: 18px;
-            max-width: var(--content-max);
+            gap: 14px;
             width: 100%;
+            max-width: var(--content-max);
             margin: 0 auto 10px;
-        }
-        .brand::after {
-            content: "";
-            width: var(--brand-mark-size);
-            height: 1px;
         }
 
         .brand__mark {
-            width: var(--brand-mark-size);
-            height: var(--brand-mark-size);
-            border-radius: 999px;
+            margin: 0 auto;
+            width: min(560px, 100%);
+            max-width: 100%;
+            border-radius: 10px;
             background: rgba(255,255,255,0.94);
-            display: grid;
-            place-items: center;
+            display: block;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-            justify-self: start;
+            overflow: hidden;
+            line-height: 0;
         }
 
         .brand__mark svg { width: 36px; height: 36px; color: #0b1f3d; }
-        .brand__logo { width: 100%; height: 100%; object-fit: contain; border-radius: 999px; display: block; }
+        .brand__logo {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            border-radius: 0;
+            display: block;
+            vertical-align: top;
+        }
 
         .brand__mark--placeholder {
+            min-height: 72px;
+            min-width: 120px;
+            max-width: min(280px, 72%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             background: rgba(255,255,255,0.08);
             border: 1px dashed rgba(255,255,255,0.35);
             box-shadow: none;
@@ -195,7 +203,6 @@
             flex-direction: column;
             align-items: center;
             text-align: center;
-            justify-self: center;
         }
 
         /* Subtle 3D extrude — typography only (logo unchanged) */
@@ -885,13 +892,24 @@
                     $hasBrandText = $brandTitle !== '' || $brandSub !== '';
                     $hasUploadedLogo = (bool) ($siteSettings->header_logo_path ?? null);
                     $showLogoRow = $hasUploadedLogo || $hasBrandText;
+                    $logoLayoutReady = \Illuminate\Support\Facades\Schema::hasColumn('site_settings', 'header_logo_size_percent');
+                    $logoSizePct = $logoLayoutReady ? max(25, min(200, (int) ($siteSettings->header_logo_size_percent ?? 100))) : 100;
+                    $logoCropT = $logoLayoutReady ? max(0, min(49, (int) ($siteSettings->header_logo_crop_top ?? 0))) : 0;
+                    $logoCropR = $logoLayoutReady ? max(0, min(49, (int) ($siteSettings->header_logo_crop_right ?? 0))) : 0;
+                    $logoCropB = $logoLayoutReady ? max(0, min(49, (int) ($siteSettings->header_logo_crop_bottom ?? 0))) : 0;
+                    $logoCropL = $logoLayoutReady ? max(0, min(49, (int) ($siteSettings->header_logo_crop_left ?? 0))) : 0;
+                    $logoHasClip = ($logoCropT + $logoCropR + $logoCropB + $logoCropL) > 0;
                 @endphp
                 @if ($headerTop !== '')
                     <p class="header-tagline header-tagline--top">{!! nl2br(e($headerTop)) !!}</p>
                 @endif
                 @if ($showLogoRow)
-                    <div class="brand" aria-label="Site header">
-                        <div class="brand__mark @if (! $hasUploadedLogo) brand__mark--placeholder @endif" title="{{ $hasUploadedLogo ? 'Logo' : 'No logo uploaded' }}">
+                    <div class="brand brand--logo-centered" aria-label="Site header">
+                        <div
+                            class="brand__mark @if (! $hasUploadedLogo) brand__mark--placeholder @endif"
+                            title="{{ $hasUploadedLogo ? 'Logo' : 'No logo uploaded' }}"
+                            style="width: min(560px, {{ $logoSizePct }}%); max-width: 100%;@if ($hasUploadedLogo && $logoHasClip) clip-path: inset({{ $logoCropT }}% {{ $logoCropR }}% {{ $logoCropB }}% {{ $logoCropL }}%);@endif"
+                        >
                             @if ($hasUploadedLogo)
                                 <img class="brand__logo" src="{{ $siteSettings->headerLogoPublicUrl() }}" alt="{{ $brandTitle !== '' ? $brandTitle : 'Site logo' }}">
                             @else

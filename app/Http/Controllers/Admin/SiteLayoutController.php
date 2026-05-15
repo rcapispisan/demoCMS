@@ -20,19 +20,30 @@ class SiteLayoutController extends Controller
     {
         return view('admin.site.header', [
             'settings' => SiteSetting::current(),
+            'headerLogoLayoutReady' => Schema::hasColumn('site_settings', 'header_logo_size_percent'),
         ]);
     }
 
     public function updateHeader(Request $request)
     {
-        $data = $request->validate([
+        $rules = [
             'header_top_text' => ['nullable', 'string', 'max:5000'],
             'header_bottom_text' => ['nullable', 'string', 'max:5000'],
             'header_brand_title' => ['nullable', 'string', 'max:255'],
             'header_brand_subtitle' => ['nullable', 'string', 'max:500'],
             'header_logo' => ['nullable', 'file', 'max:4096', 'mimes:jpg,jpeg,png,gif,webp,svg'],
             'remove_header_logo' => ['nullable', 'boolean'],
-        ]);
+        ];
+
+        if (Schema::hasColumn('site_settings', 'header_logo_size_percent')) {
+            $rules['header_logo_size_percent'] = ['nullable', 'integer', 'min:25', 'max:200'];
+            $rules['header_logo_crop_top'] = ['nullable', 'integer', 'min:0', 'max:49'];
+            $rules['header_logo_crop_right'] = ['nullable', 'integer', 'min:0', 'max:49'];
+            $rules['header_logo_crop_bottom'] = ['nullable', 'integer', 'min:0', 'max:49'];
+            $rules['header_logo_crop_left'] = ['nullable', 'integer', 'min:0', 'max:49'];
+        }
+
+        $data = $request->validate($rules);
 
         if (! Schema::hasColumn('site_settings', 'header_brand_title')) {
             return redirect()->back()
@@ -74,6 +85,14 @@ class SiteLayoutController extends Controller
             }
 
             $settings->header_logo_path = $relativePath;
+        }
+
+        if (Schema::hasColumn('site_settings', 'header_logo_size_percent')) {
+            $settings->header_logo_size_percent = max(25, min(200, (int) ($data['header_logo_size_percent'] ?? $settings->header_logo_size_percent ?? 100)));
+            $settings->header_logo_crop_top = max(0, min(49, (int) ($data['header_logo_crop_top'] ?? 0)));
+            $settings->header_logo_crop_right = max(0, min(49, (int) ($data['header_logo_crop_right'] ?? 0)));
+            $settings->header_logo_crop_bottom = max(0, min(49, (int) ($data['header_logo_crop_bottom'] ?? 0)));
+            $settings->header_logo_crop_left = max(0, min(49, (int) ($data['header_logo_crop_left'] ?? 0)));
         }
 
         $settings->save();

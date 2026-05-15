@@ -8,6 +8,11 @@ class SiteSetting extends Model
 {
     protected $fillable = [
         'header_logo_path',
+        'header_logo_size_percent',
+        'header_logo_crop_top',
+        'header_logo_crop_right',
+        'header_logo_crop_bottom',
+        'header_logo_crop_left',
         'header_top_text',
         'header_bottom_text',
         'header_brand_title',
