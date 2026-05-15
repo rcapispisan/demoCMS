@@ -3,7 +3,11 @@
     if (! is_array($images)) {
         $images = [];
     }
-    $intervalMs = (int) (($block->data['interval_ms'] ?? 5000) ?: 5000);
+    $intervalMs = (int) (($block->data['interval_ms'] ?? 6000) ?: 6000);
+    /* Older versions saved the previous UI default (3500 ms); treat as unset so autoplay is not stuck fast. */
+    if ($intervalMs === 3500) {
+        $intervalMs = 6000;
+    }
     $fullWidth = filter_var($block->data['full_width'] ?? false, FILTER_VALIDATE_BOOLEAN);
     $n = count($images);
     $slideRows = [];

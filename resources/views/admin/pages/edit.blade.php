@@ -282,7 +282,7 @@
                             </div>
                         </div>
                         <label>Interval ms</label>
-                        <input data-field="interval_ms" value="${escapeHtml(String(data.interval_ms || 5000))}">
+                        <input data-field="interval_ms" value="${escapeHtml(String(data.interval_ms || 6000))}">
                         <label style="margin-top:8px; display:block;">
                             <input type="checkbox" data-field="full_width" value="1" ${fullWidth ? 'checked' : ''}>
                             Span full viewport width (otherwise stays in the centered content column)
@@ -578,7 +578,7 @@
                     data.open_new_tab = !!card.querySelector('[data-field="open_new_tab"]')?.checked;
                 }
                 if (type === 'carousel') {
-                    data.interval_ms = parseInt(card.querySelector('[data-field="interval_ms"]').value || '5000', 10);
+                    data.interval_ms = parseInt(card.querySelector('[data-field="interval_ms"]').value || '6000', 10);
                     data.full_width = !!card.querySelector('[data-field="full_width"]')?.checked;
                     try {
                         data.images = JSON.parse(card.querySelector('[data-field="images_json"]').value || '[]');

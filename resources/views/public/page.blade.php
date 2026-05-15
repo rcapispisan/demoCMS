@@ -41,7 +41,7 @@
 
                 var looping = root.getAttribute('data-carousel-loop') === '1';
                 var n = parseInt(root.getAttribute('data-carousel-real-count') || '0', 10);
-                var intervalMs = parseInt(root.getAttribute('data-interval-ms') || '5000', 10);
+                var intervalMs = parseInt(root.getAttribute('data-interval-ms') || '6000', 10);
 
                 var idx = looping ? 1 : 0;
                 var timer = null;

@@ -779,7 +779,7 @@
         .carousel-track {
             display: flex;
             align-items: flex-start;
-            transition: transform 400ms ease;
+            transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
         }
         .carousel-track.carousel-track--instant {
             transition: none;
