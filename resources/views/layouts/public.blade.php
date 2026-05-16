@@ -276,15 +276,27 @@
         }
 
         @media (max-width: 768px) {
+            .site-header {
+                overflow: visible;
+                z-index: 200;
+            }
+
+            .site-header__inner {
+                overflow: visible;
+            }
+
             .site-header__nav {
                 position: relative;
                 display: flex;
                 justify-content: flex-end;
                 margin-top: 14px;
+                z-index: 210;
             }
 
             .primary-nav__toggle {
                 display: inline-flex;
+                position: relative;
+                z-index: 212;
             }
 
             .primary-nav {
@@ -292,16 +304,18 @@
                 position: absolute;
                 top: calc(100% + 8px);
                 right: 0;
-                z-index: 20;
+                z-index: 220;
                 flex-direction: column;
                 align-items: stretch;
                 gap: 4px;
                 min-width: min(280px, calc(100vw - 36px));
                 padding: 8px;
                 border-radius: 12px;
-                border: 1px solid rgba(255, 255, 255, 0.18);
-                background: rgba(12, 19, 29, 0.96);
-                box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+                border: 1px solid rgba(255, 255, 255, 0.65);
+                background: rgba(255, 255, 255, 0.8);
+                -webkit-backdrop-filter: blur(10px);
+                backdrop-filter: blur(10px);
+                box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
             }
 
             .site-header__nav.is-open .primary-nav {
@@ -311,6 +325,22 @@
             .primary-nav a {
                 text-align: left;
                 border-radius: 8px;
+                color: var(--navy-2);
+            }
+
+            .primary-nav a:hover {
+                background: rgba(11, 31, 61, 0.08);
+                color: var(--navy-0);
+            }
+
+            .primary-nav a.is-active {
+                background: rgba(11, 31, 61, 0.12);
+                color: var(--navy-0);
+            }
+
+            .primary-nav a.is-active:hover {
+                background: rgba(11, 31, 61, 0.16);
+                color: var(--navy-0);
             }
         }
 
@@ -337,7 +367,11 @@
             color: #fff;
         }
 
-        .site-main { flex: 1; }
+        .site-main {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
         .content {
             max-width: 1120px;
             min-width: 320px;
