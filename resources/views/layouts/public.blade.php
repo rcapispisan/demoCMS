@@ -197,51 +197,6 @@
             padding: 0 4px;
         }
 
-        .brand__text {
-            display: inline-flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
-
-        /* Subtle 3D extrude — typography only (logo unchanged) */
-        .brand__name {
-            font-family: "Trajan Pro", "Cinzel", "Times New Roman", Times, serif;
-            /* Slightly darker white to reduce glare */
-            color: rgba(255, 255, 255, 0.92);
-            font-weight: 700;
-            letter-spacing: 13px;
-            text-transform: none;
-            font-size: 38px;
-            line-height: 1.05;
-            text-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
-        }
-        .brand__sub {
-            font-family: "Trajan Pro", "Cinzel", "Times New Roman", Times, serif;
-            color: rgba(255, 255, 255, 0.9);
-            letter-spacing: 3.5px;
-            text-transform: none;
-            margin-top: 10px;
-            font-size: 12px;
-            text-shadow: 0 6px 14px rgba(0, 0, 0, 0.42);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 14px;
-            width: fit-content;
-        }
-        .brand__sub::before,
-        .brand__sub::after {
-            content: "";
-            height: 1px;
-            flex: 0 0 clamp(17px, 4.25vw, 63px);
-            background: rgba(255, 255, 255, 0.58);
-            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
-            opacity: 0.9;
-        }
-        .brand__sub-text {
-            display: inline-block;
-        }
         .primary-nav {
             margin-top: 22px;
             display: flex;
@@ -574,10 +529,6 @@
             color: #fff;
         }
 
-        .header-tagline { font-size: 13px; letter-spacing: 0.06em; color: rgba(255,255,255,0.82); max-width: 720px; margin-left: auto; margin-right: auto; }
-        .header-tagline--top { margin-bottom: 12px; }
-        .header-tagline--bottom { margin-top: 10px; margin-bottom: 4px; }
-
         .footer-title { font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; margin: 0 0 10px; }
         .footer-heading { margin: 0 0 10px; font-size: 20px; font-weight: 750; }
         .footer-muted { margin: 0; color: rgba(255,255,255,0.72); font-size: 14px; }
@@ -884,13 +835,7 @@
             </div>
             <div class="site-header__inner">
                 @php
-                    $headerTop = trim((string) ($siteSettings->header_top_text ?? ''));
-                    $headerBottom = trim((string) ($siteSettings->header_bottom_text ?? ''));
-                    $brandTitle = trim((string) ($siteSettings->header_brand_title ?? ''));
-                    $brandSub = trim((string) ($siteSettings->header_brand_subtitle ?? ''));
-                    $hasBrandText = $brandTitle !== '' || $brandSub !== '';
                     $hasUploadedLogo = (bool) ($siteSettings->header_logo_path ?? null);
-                    $showLogoRow = $hasUploadedLogo || $hasBrandText;
                     $logoLayoutReady = \Illuminate\Support\Facades\Schema::hasColumn('site_settings', 'header_logo_size_percent');
                     $logoSizePct = $logoLayoutReady ? max(25, min(200, (int) ($siteSettings->header_logo_size_percent ?? 100))) : 100;
                     $logoCropT = $logoLayoutReady ? max(0, min(49, (int) ($siteSettings->header_logo_crop_top ?? 0))) : 0;
@@ -899,37 +844,19 @@
                     $logoCropL = $logoLayoutReady ? max(0, min(49, (int) ($siteSettings->header_logo_crop_left ?? 0))) : 0;
                     $logoHasClip = ($logoCropT + $logoCropR + $logoCropB + $logoCropL) > 0;
                 @endphp
-                @if ($headerTop !== '')
-                    <p class="header-tagline header-tagline--top">{!! nl2br(e($headerTop)) !!}</p>
-                @endif
-                @if ($showLogoRow)
-                    <div class="brand brand--logo-centered" aria-label="Site header">
+                <div class="brand brand--logo-centered" aria-label="Site header">
                         <div
                             class="brand__mark @if (! $hasUploadedLogo) brand__mark--placeholder @endif"
                             title="{{ $hasUploadedLogo ? 'Logo' : 'No logo uploaded' }}"
                             style="width: min(560px, {{ $logoSizePct }}%); max-width: 100%;@if ($hasUploadedLogo && $logoHasClip) clip-path: inset({{ $logoCropT }}% {{ $logoCropR }}% {{ $logoCropB }}% {{ $logoCropL }}%);@endif"
                         >
                             @if ($hasUploadedLogo)
-                                <img class="brand__logo" src="{{ $siteSettings->headerLogoPublicUrl() }}" alt="{{ $brandTitle !== '' ? $brandTitle : 'Site logo' }}">
+                                <img class="brand__logo" src="{{ $siteSettings->headerLogoPublicUrl() }}" alt="Site logo">
                             @else
                                 <span class="brand__logo-placeholder">No logo</span>
                             @endif
-                        </div>
-                        @if ($hasBrandText)
-                            <div class="brand__text">
-                                @if ($brandTitle !== '')
-                                    <div class="brand__name">{{ $brandTitle }}</div>
-                                @endif
-                                @if ($brandSub !== '')
-                                    <div class="brand__sub"><span class="brand__sub-text">{{ $brandSub }}</span></div>
-                                @endif
-                            </div>
-                        @endif
                     </div>
-                @endif
-                @if ($headerBottom !== '')
-                    <p class="header-tagline header-tagline--bottom">{!! nl2br(e($headerBottom)) !!}</p>
-                @endif
+                </div>
 
                 @php $activeNavSlug = $currentNavSlug ?? null; @endphp
                 <nav class="primary-nav" aria-label="Primary">
