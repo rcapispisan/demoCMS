@@ -836,25 +836,17 @@
             <div class="site-header__inner">
                 @php
                     $hasUploadedLogo = (bool) ($siteSettings->header_logo_path ?? null);
-                    $logoLayoutReady = \Illuminate\Support\Facades\Schema::hasColumn('site_settings', 'header_logo_size_percent');
-                    $logoSizePct = $logoLayoutReady ? max(25, min(200, (int) ($siteSettings->header_logo_size_percent ?? 100))) : 100;
-                    $logoCropT = $logoLayoutReady ? max(0, min(49, (int) ($siteSettings->header_logo_crop_top ?? 0))) : 0;
-                    $logoCropR = $logoLayoutReady ? max(0, min(49, (int) ($siteSettings->header_logo_crop_right ?? 0))) : 0;
-                    $logoCropB = $logoLayoutReady ? max(0, min(49, (int) ($siteSettings->header_logo_crop_bottom ?? 0))) : 0;
-                    $logoCropL = $logoLayoutReady ? max(0, min(49, (int) ($siteSettings->header_logo_crop_left ?? 0))) : 0;
-                    $logoHasClip = ($logoCropT + $logoCropR + $logoCropB + $logoCropL) > 0;
                 @endphp
                 <div class="brand brand--logo-centered" aria-label="Site header">
-                        <div
-                            class="brand__mark @if (! $hasUploadedLogo) brand__mark--placeholder @endif"
-                            title="{{ $hasUploadedLogo ? 'Logo' : 'No logo uploaded' }}"
-                            style="width: min(560px, {{ $logoSizePct }}%); max-width: 100%;@if ($hasUploadedLogo && $logoHasClip) clip-path: inset({{ $logoCropT }}% {{ $logoCropR }}% {{ $logoCropB }}% {{ $logoCropL }}%);@endif"
-                        >
-                            @if ($hasUploadedLogo)
-                                <img class="brand__logo" src="{{ $siteSettings->headerLogoPublicUrl() }}" alt="Site logo">
-                            @else
-                                <span class="brand__logo-placeholder">No logo</span>
-                            @endif
+                    <div
+                        class="brand__mark @if (! $hasUploadedLogo) brand__mark--placeholder @endif"
+                        title="{{ $hasUploadedLogo ? 'Logo' : 'No logo uploaded' }}"
+                    >
+                        @if ($hasUploadedLogo)
+                            <img class="brand__logo" src="{{ $siteSettings->headerLogoPublicUrl() }}" alt="Site logo">
+                        @else
+                            <span class="brand__logo-placeholder">No logo</span>
+                        @endif
                     </div>
                 </div>
 
