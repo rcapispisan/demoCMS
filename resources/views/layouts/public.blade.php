@@ -197,14 +197,121 @@
             padding: 0 4px;
         }
 
-        .primary-nav {
+        .site-header__nav {
             margin-top: 22px;
+            width: 100%;
+        }
+
+        .primary-nav {
             display: flex;
             flex-wrap: wrap;
             gap: 18px;
             justify-content: center;
             font-size: 14px;
             letter-spacing: 0.02em;
+        }
+
+        .primary-nav__toggle {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .primary-nav__toggle:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .primary-nav__toggle:focus-visible {
+            outline: 2px solid rgba(255, 255, 255, 0.75);
+            outline-offset: 2px;
+        }
+
+        .primary-nav__toggle-bars {
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: currentColor;
+            border-radius: 1px;
+            position: relative;
+            transition: background 0.15s ease;
+        }
+
+        .primary-nav__toggle-bars::before,
+        .primary-nav__toggle-bars::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: currentColor;
+            border-radius: 1px;
+            transition: transform 0.2s ease, top 0.2s ease;
+        }
+
+        .primary-nav__toggle-bars::before { top: -7px; }
+        .primary-nav__toggle-bars::after { top: 7px; }
+
+        .site-header__nav.is-open .primary-nav__toggle-bars {
+            background: transparent;
+        }
+
+        .site-header__nav.is-open .primary-nav__toggle-bars::before {
+            top: 0;
+            transform: rotate(45deg);
+        }
+
+        .site-header__nav.is-open .primary-nav__toggle-bars::after {
+            top: 0;
+            transform: rotate(-45deg);
+        }
+
+        @media (max-width: 768px) {
+            .site-header__nav {
+                position: relative;
+                display: flex;
+                justify-content: flex-end;
+                margin-top: 14px;
+            }
+
+            .primary-nav__toggle {
+                display: inline-flex;
+            }
+
+            .primary-nav {
+                display: none;
+                position: absolute;
+                top: calc(100% + 8px);
+                right: 0;
+                z-index: 20;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+                min-width: min(280px, calc(100vw - 36px));
+                padding: 8px;
+                border-radius: 12px;
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                background: rgba(12, 19, 29, 0.96);
+                box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+            }
+
+            .site-header__nav.is-open .primary-nav {
+                display: flex;
+            }
+
+            .primary-nav a {
+                text-align: left;
+                border-radius: 8px;
+            }
         }
 
         .primary-nav a {
@@ -851,15 +958,26 @@
                 </div>
 
                 @php $activeNavSlug = $currentNavSlug ?? null; @endphp
-                <nav class="primary-nav" aria-label="Primary">
-                    @foreach ($navPages as $navPage)
-                        @php
-                            $navHref = $navPage->slug === 'home' ? route('public.home') : route('public.page.slug', ['slug' => $navPage->slug]);
-                            $navActive = $activeNavSlug !== null && $activeNavSlug === $navPage->slug;
-                        @endphp
-                        <a href="{{ $navHref }}" class="{{ $navActive ? 'is-active' : '' }}" @if ($navActive) aria-current="page" @endif>{{ $navPage->title }}</a>
-                    @endforeach
-                </nav>
+                <div class="site-header__nav" data-mobile-nav>
+                    <button
+                        type="button"
+                        class="primary-nav__toggle"
+                        aria-expanded="false"
+                        aria-controls="primary-nav-menu"
+                        aria-label="Open menu"
+                    >
+                        <span class="primary-nav__toggle-bars" aria-hidden="true"></span>
+                    </button>
+                    <nav class="primary-nav" id="primary-nav-menu" aria-label="Primary">
+                        @foreach ($navPages as $navPage)
+                            @php
+                                $navHref = $navPage->slug === 'home' ? route('public.home') : route('public.page.slug', ['slug' => $navPage->slug]);
+                                $navActive = $activeNavSlug !== null && $activeNavSlug === $navPage->slug;
+                            @endphp
+                            <a href="{{ $navHref }}" class="{{ $navActive ? 'is-active' : '' }}" @if ($navActive) aria-current="page" @endif>{{ $navPage->title }}</a>
+                        @endforeach
+                    </nav>
+                </div>
             </div>
         </header>
 
@@ -918,6 +1036,46 @@
             </div>
         </footer>
     </div>
+
+    <script>
+        (function () {
+            var wrap = document.querySelector('[data-mobile-nav]');
+            if (!wrap) return;
+
+            var btn = wrap.querySelector('.primary-nav__toggle');
+            var menu = wrap.querySelector('.primary-nav');
+            var mq = window.matchMedia('(max-width: 768px)');
+
+            function setOpen(open) {
+                wrap.classList.toggle('is-open', open);
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            }
+
+            btn.addEventListener('click', function () {
+                setOpen(!wrap.classList.contains('is-open'));
+            });
+
+            menu.addEventListener('click', function (e) {
+                if (e.target.closest('a') && mq.matches) {
+                    setOpen(false);
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && wrap.classList.contains('is-open')) {
+                    setOpen(false);
+                    btn.focus();
+                }
+            });
+
+            mq.addEventListener('change', function () {
+                if (!mq.matches) {
+                    setOpen(false);
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
 
