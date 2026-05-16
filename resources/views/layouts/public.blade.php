@@ -311,11 +311,9 @@
                 min-width: min(280px, calc(100vw - 36px));
                 padding: 8px;
                 border-radius: 12px;
-                border: 1px solid rgba(255, 255, 255, 0.65);
-                background: rgba(255, 255, 255, 0.8);
-                -webkit-backdrop-filter: blur(10px);
-                backdrop-filter: blur(10px);
-                box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: var(--header-stripe-base);
+                box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
             }
 
             .site-header__nav.is-open .primary-nav {
@@ -325,22 +323,6 @@
             .primary-nav a {
                 text-align: left;
                 border-radius: 8px;
-                color: var(--navy-2);
-            }
-
-            .primary-nav a:hover {
-                background: rgba(11, 31, 61, 0.08);
-                color: var(--navy-0);
-            }
-
-            .primary-nav a.is-active {
-                background: rgba(11, 31, 61, 0.12);
-                color: var(--navy-0);
-            }
-
-            .primary-nav a.is-active:hover {
-                background: rgba(11, 31, 61, 0.16);
-                color: var(--navy-0);
             }
         }
 
