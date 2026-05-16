@@ -158,10 +158,9 @@
             margin: 0 auto;
             width: min(560px, 100%);
             max-width: 100%;
-            border-radius: 10px;
-            background: rgba(255,255,255,0.94);
             display: block;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            background: transparent;
+            box-shadow: none;
             overflow: hidden;
             line-height: 0;
         }
@@ -183,7 +182,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(255,255,255,0.08);
+            background: transparent;
             border: 1px dashed rgba(255,255,255,0.35);
             box-shadow: none;
         }
