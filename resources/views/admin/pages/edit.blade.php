@@ -204,6 +204,8 @@
         </div>
     </div>
 
+    @include('partials.admin-wysiwyg')
+
     <script>
         const existingBlocks = @json(($currentVersion?->blocks ?? collect())->map(fn($b) => ['type' => $b->type, 'data' => $b->data])->values());
         const mediaIndexUrl = @json(route('admin.media.index'));
@@ -213,6 +215,18 @@
         let mediaPickerMode = 'image';
         let mediaPickerTargetInput = null;
         let mediaPickerCarouselTextarea = null;
+        let mediaPickerWysiwygCore = null;
+
+        const imageMediaExtensions = /\.(jpe?g|png|gif|webp|svg)$/i;
+
+        window.openAdminWysiwygMediaPicker = function (core) {
+            mediaPickerMode = 'wysiwyg';
+            mediaPickerTargetInput = null;
+            mediaPickerCarouselTextarea = null;
+            mediaPickerWysiwygCore = core;
+            renderMediaPickerGrid();
+            document.getElementById('mediaPickerBackdrop').classList.add('show');
+        };
 
         function escapeHtml(str) {
             return (str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
@@ -402,8 +416,8 @@
                             <button type="button" onclick="removeBlock(this)">Remove</button>
                         </div>
                     </div>
-                    <div class="muted">Placeholders supported: [[p]]...[[/p]] and [[br]]</div>
-                    <textarea data-field="html" placeholder="&lt;div&gt;...&lt;/div&gt;">${escapeHtml(data.html || '')}</textarea>
+                    <div class="muted">Visual editor — optional: [[p]]...[[/p]] and [[br]] placeholders</div>
+                    <textarea class="wysiwyg-html-block" data-field="html">${escapeHtml(data.html || '')}</textarea>
                     <input type="hidden" data-type value="html">
                 </div>
             `;
@@ -412,7 +426,11 @@
         function addBlock(type, data) {
             const el = document.createElement('div');
             el.innerHTML = blockTemplate(type, data);
-            document.getElementById('blocks').appendChild(el.firstElementChild);
+            const card = el.firstElementChild;
+            document.getElementById('blocks').appendChild(card);
+            if (typeof window.initAdminWysiwyg === 'function') {
+                window.initAdminWysiwyg(card);
+            }
         }
 
         function closeMediaPicker() {
@@ -420,6 +438,7 @@
             if (bd) bd.classList.remove('show');
             mediaPickerTargetInput = null;
             mediaPickerCarouselTextarea = null;
+            mediaPickerWysiwygCore = null;
         }
 
         function truncatePickerFilename(name, maxLen) {
@@ -447,35 +466,57 @@
             if (searchEl) searchEl.value = '';
 
             if (title) {
-                title.textContent = mediaPickerMode === 'carousel' ? 'Add slide from uploads' : 'Choose an upload';
+                if (mediaPickerMode === 'carousel') {
+                    title.textContent = 'Add slide from uploads';
+                } else if (mediaPickerMode === 'wysiwyg') {
+                    title.textContent = 'Insert image into HTML block';
+                } else {
+                    title.textContent = 'Choose an upload';
+                }
             }
             if (hint) {
-                hint.textContent = mediaPickerMode === 'carousel'
-                    ? 'Paste a URL, pick a suggestion, use Choose…, or open Media to upload more. Click a thumbnail to append { src, alt, href } to your carousel JSON. Use the search box to filter by filename.'
-                    : 'Paste a URL, pick a suggestion, use Choose…, or open Media to upload more. Click a thumbnail to fill the Image URL field. Use the search box to filter by filename.';
+                if (mediaPickerMode === 'carousel') {
+                    hint.textContent = 'Click a thumbnail to append { src, alt, href } to your carousel JSON. Use the search box to filter by filename.';
+                } else if (mediaPickerMode === 'wysiwyg') {
+                    hint.textContent = 'Click a thumbnail to insert an image at the cursor in the HTML block. Use the search box to filter by filename.';
+                } else {
+                    hint.textContent = 'Click a thumbnail to fill the Image URL field. Use the search box to filter by filename.';
+                }
             }
 
             grid.innerHTML = '';
-            if (!mediaItems.length) {
+
+            const items = mediaPickerMode === 'wysiwyg'
+                ? mediaItems.filter(function (item) {
+                    const bn = (item.basename || '').toString();
+                    return imageMediaExtensions.test(bn);
+                })
+                : mediaItems;
+
+            if (!items.length) {
                 const p = document.createElement('p');
                 p.className = 'muted';
-                p.appendChild(document.createTextNode('No uploads yet. Open '));
-                const a = document.createElement('a');
-                a.href = mediaIndexUrl;
-                a.target = '_blank';
-                a.rel = 'noopener';
-                a.textContent = 'Media';
-                p.appendChild(a);
-                p.appendChild(document.createTextNode(', upload files, then '));
-                const s = document.createElement('strong');
-                s.textContent = 'refresh this page';
-                p.appendChild(s);
-                p.appendChild(document.createTextNode('.'));
+                if (mediaPickerMode === 'wysiwyg') {
+                    p.textContent = 'No image uploads yet. Open Media to upload images, then refresh this page.';
+                } else {
+                    p.appendChild(document.createTextNode('No uploads yet. Open '));
+                    const a = document.createElement('a');
+                    a.href = mediaIndexUrl;
+                    a.target = '_blank';
+                    a.rel = 'noopener';
+                    a.textContent = 'Media';
+                    p.appendChild(a);
+                    p.appendChild(document.createTextNode(', upload files, then '));
+                    const s = document.createElement('strong');
+                    s.textContent = 'refresh this page';
+                    p.appendChild(s);
+                    p.appendChild(document.createTextNode('.'));
+                }
                 grid.appendChild(p);
                 return;
             }
 
-            mediaItems.forEach(function (item) {
+            items.forEach(function (item) {
                 const wrap = document.createElement('div');
                 wrap.className = 'media-picker-item';
                 const bn = (item.basename || '').toString();
@@ -506,6 +547,7 @@
         function openMediaPicker(btn) {
             mediaPickerMode = 'image';
             mediaPickerCarouselTextarea = null;
+            mediaPickerWysiwygCore = null;
             const card = btn.closest('.card');
             mediaPickerTargetInput = card.querySelector('input[data-field="src"]');
             renderMediaPickerGrid();
@@ -515,6 +557,7 @@
         function openCarouselMediaPicker(btn) {
             mediaPickerMode = 'carousel';
             mediaPickerTargetInput = null;
+            mediaPickerWysiwygCore = null;
             const card = btn.closest('.card');
             mediaPickerCarouselTextarea = card.querySelector('textarea[data-field="images_json"]');
             renderMediaPickerGrid();
@@ -522,6 +565,14 @@
         }
 
         function pickMediaUrl(url) {
+            if (mediaPickerMode === 'wysiwyg' && mediaPickerWysiwygCore) {
+                const core = mediaPickerWysiwygCore;
+                const safeUrl = (url || '').replace(/"/g, '&quot;');
+                core.insertHTML('<img src="' + safeUrl + '" alt="" style="max-width:100%;height:auto;">');
+                closeMediaPicker();
+                showAdminToast('Image inserted');
+                return;
+            }
             if (mediaPickerMode === 'carousel' && mediaPickerCarouselTextarea) {
                 let arr = [];
                 try {
@@ -622,6 +673,9 @@
         }
 
         document.getElementById('pageForm').addEventListener('submit', function() {
+            if (typeof window.syncAdminWysiwyg === 'function') {
+                window.syncAdminWysiwyg();
+            }
             serializeBlocks();
         });
 
@@ -656,7 +710,7 @@
                                 <label>Photo</label>
                                 <input type="file" name="members[${i}][photo]" accept="image/*,.svg">
                                 <label>Info text</label>
-                                <textarea name="members[${i}][body_text]" rows="6" maxlength="8000" placeholder="HTML bio, e.g. &lt;p&gt;…&lt;/p&gt;"></textarea>
+                                <textarea name="members[${i}][body_text]" rows="6" maxlength="8000" placeholder="&lt;p&gt;…&lt;/p&gt;"></textarea>
                                 <label style="margin-top:8px; display:block;">
                                     <input type="checkbox" name="members[${i}][remove]" value="1"> Remove this person
                                 </label>

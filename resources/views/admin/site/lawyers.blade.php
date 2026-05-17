@@ -57,7 +57,7 @@
                 </p>
 
                 <strong>People</strong>
-                <p class="muted" style="margin:4px 0 10px;">Bio is <strong>HTML</strong> on the profile page. Assign each person to a category.</p>
+                <p class="muted" style="margin:4px 0 10px;">Bio appears on each lawyer’s profile page. Assign each person to a category.</p>
 
                 <div id="site-lawyer-rows">
                     @foreach ($members as $index => $m)
@@ -99,7 +99,7 @@
                                     <label>Replace photo</label>
                                     <input type="file" name="members[{{ $index }}][photo]" accept="image/*,.svg">
                                     <label>Info text</label>
-                                    <textarea name="members[{{ $index }}][body_text]" rows="6" maxlength="8000" placeholder="&lt;p&gt;…&lt;/p&gt;">{{ old('members.'.$index.'.body_text', $m->body_text) }}</textarea>
+                                    <textarea name="members[{{ $index }}][body_text]" rows="6" maxlength="8000">{{ old('members.'.$index.'.body_text', $m->body_text) }}</textarea>
                                     <label style="margin-top:8px; display:block;">
                                         <input type="checkbox" name="members[{{ $index }}][remove]" value="1"> Remove this person
                                     </label>
@@ -228,7 +228,7 @@
                                     <label>Photo</label>
                                     <input type="file" name="members[${i}][photo]" accept="image/*,.svg">
                                     <label>Info text</label>
-                                    <textarea name="members[${i}][body_text]" rows="6" maxlength="8000" placeholder="HTML bio"></textarea>
+                                    <textarea name="members[${i}][body_text]" rows="6" maxlength="8000" placeholder="&lt;p&gt;…&lt;/p&gt;"></textarea>
                                     <label style="margin-top:8px; display:block;">
                                         <input type="checkbox" name="members[${i}][remove]" value="1"> Remove this person
                                     </label>
