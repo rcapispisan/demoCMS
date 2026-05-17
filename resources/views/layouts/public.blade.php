@@ -14,6 +14,26 @@
             --muted: #475569;
             --white: #ffffff;
             --content-max: 960px;
+
+            /* Shared sliding diagonal stripes (header + footer) */
+            --stripe-base: #0c131d;
+            --stripe-a: #141f2e;
+            --stripe-b: #3a5a7e;
+            --stripe-c: #1a2636;
+            --stripe-d: #5c7a9c;
+            --stripe-opacity-1: 0.42;
+            --stripe-opacity-2: 0.36;
+            --stripe-opacity-3: 0.3;
+            --stripe-opacity-4: 0.24;
+            --stripe-angle-1: -58deg;
+            --stripe-angle-2: -52deg;
+            --stripe-angle-3: -64deg;
+            --stripe-angle-4: -55deg;
+            --stripe-dur-1: 32.4s;
+            --stripe-dur-2: 42.12s;
+            --stripe-dur-3: 50.22s;
+            --stripe-dur-4: 59.94s;
+            --stripe-slide: 15.4%;
         }
 
         html, body {
@@ -46,40 +66,28 @@
 
         .site-shell { min-height: 100vh; display: flex; flex-direction: column; }
 
-        /* Sliding diagonal stripes (tune on .site-header) */
-        .site-header {
-            --header-stripe-base: #0c131d;
-            /* Darkest stops lifted toward mid navy (closer to next dark blue) */
-            --header-stripe-a: #141f2e;
-            --header-stripe-b: #3a5a7e;
-            --header-stripe-c: #1a2636;
-            --header-stripe-d: #5c7a9c;
-            --header-stripe-opacity-1: 0.42;
-            --header-stripe-opacity-2: 0.36;
-            --header-stripe-opacity-3: 0.3;
-            --header-stripe-opacity-4: 0.24;
-            --header-stripe-angle-1: -58deg;
-            --header-stripe-angle-2: -52deg;
-            --header-stripe-angle-3: -64deg;
-            --header-stripe-angle-4: -55deg;
-            /* Motion ×3 vs prior values (300% slower) */
-            --header-stripe-dur-1: 32.4s;
-            --header-stripe-dur-2: 42.12s;
-            --header-stripe-dur-3: 50.22s;
-            --header-stripe-dur-4: 59.94s;
-            /* Horizontal slide distance (was 22%; −30% ≈ 15.4%) */
-            --header-stripe-slide: 15.4%;
-
+        /* Sliding diagonal stripes (header + footer) */
+        .site-header,
+        .site-footer {
             position: relative;
             overflow: hidden;
             color: var(--white);
-            background-color: var(--header-stripe-base);
-            background-image: radial-gradient(ellipse 110% 70% at 50% -25%, rgba(90, 118, 160, 0.07), transparent 55%);
+            background-color: var(--stripe-base);
             background-repeat: no-repeat;
+        }
+
+        .site-header {
+            background-image: radial-gradient(ellipse 110% 70% at 50% -25%, rgba(90, 118, 160, 0.07), transparent 55%);
             border-bottom: 1px solid rgba(255,255,255,0.10);
         }
 
-        .site-header__stripes {
+        .site-footer {
+            background-image: radial-gradient(ellipse 110% 70% at 50% 125%, rgba(90, 118, 160, 0.07), transparent 55%);
+            border-top: 1px solid rgba(255,255,255,0.10);
+        }
+
+        .site-header__stripes,
+        .site-footer__stripes {
             position: absolute;
             inset: 0;
             z-index: 0;
@@ -87,49 +95,54 @@
             overflow: hidden;
         }
 
-        .site-header__stripe {
+        .site-header__stripe,
+        .site-footer__stripe {
             position: absolute;
             top: 0;
             bottom: 0;
             left: -50%;
             right: -50%;
-            opacity: var(--header-stripe-opacity-1);
-            animation: siteHeaderStripeSlide var(--header-stripe-dur-1) ease-in-out infinite alternate;
+            opacity: var(--stripe-opacity-1);
+            animation: siteStripeSlide var(--stripe-dur-1) ease-in-out infinite alternate;
             will-change: transform;
         }
 
-        /* Lighter stop first along each diagonal, then darker */
-        .site-header__stripe--1 {
-            background-image: linear-gradient(var(--header-stripe-angle-1), var(--header-stripe-b) 50%, var(--header-stripe-a) 50%);
+        .site-header__stripe--1,
+        .site-footer__stripe--1 {
+            background-image: linear-gradient(var(--stripe-angle-1), var(--stripe-b) 50%, var(--stripe-a) 50%);
         }
 
-        .site-header__stripe--2 {
-            opacity: var(--header-stripe-opacity-2);
-            background-image: linear-gradient(var(--header-stripe-angle-2), var(--header-stripe-b) 50%, var(--header-stripe-c) 50%);
-            animation-duration: var(--header-stripe-dur-2);
+        .site-header__stripe--2,
+        .site-footer__stripe--2 {
+            opacity: var(--stripe-opacity-2);
+            background-image: linear-gradient(var(--stripe-angle-2), var(--stripe-b) 50%, var(--stripe-c) 50%);
+            animation-duration: var(--stripe-dur-2);
             animation-direction: alternate-reverse;
         }
 
-        .site-header__stripe--3 {
-            opacity: var(--header-stripe-opacity-3);
-            background-image: linear-gradient(var(--header-stripe-angle-3), var(--header-stripe-d) 50%, var(--header-stripe-c) 50%);
-            animation-duration: var(--header-stripe-dur-3);
+        .site-header__stripe--3,
+        .site-footer__stripe--3 {
+            opacity: var(--stripe-opacity-3);
+            background-image: linear-gradient(var(--stripe-angle-3), var(--stripe-d) 50%, var(--stripe-c) 50%);
+            animation-duration: var(--stripe-dur-3);
         }
 
-        .site-header__stripe--4 {
-            opacity: var(--header-stripe-opacity-4);
-            background-image: linear-gradient(var(--header-stripe-angle-4), var(--header-stripe-d) 50%, var(--header-stripe-a) 50%);
-            animation-duration: var(--header-stripe-dur-4);
+        .site-header__stripe--4,
+        .site-footer__stripe--4 {
+            opacity: var(--stripe-opacity-4);
+            background-image: linear-gradient(var(--stripe-angle-4), var(--stripe-d) 50%, var(--stripe-a) 50%);
+            animation-duration: var(--stripe-dur-4);
             animation-direction: alternate-reverse;
         }
 
-        @keyframes siteHeaderStripeSlide {
-            0% { transform: translateX(calc(-1 * var(--header-stripe-slide))); }
-            100% { transform: translateX(var(--header-stripe-slide)); }
+        @keyframes siteStripeSlide {
+            0% { transform: translateX(calc(-1 * var(--stripe-slide))); }
+            100% { transform: translateX(var(--stripe-slide)); }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .site-header__stripe {
+            .site-header__stripe,
+            .site-footer__stripe {
                 animation: none;
                 transform: none;
             }
@@ -642,12 +655,11 @@
 
         .site-footer {
             margin-top: auto;
-            color: rgba(255,255,255,0.92);
-            background: linear-gradient(180deg, var(--navy-1), var(--navy-0));
-            border-top: 1px solid rgba(255,255,255,0.10);
         }
 
         .site-footer__inner {
+            position: relative;
+            z-index: 2;
             max-width: 1120px;
             margin: 0 auto;
             padding: 28px 18px;
@@ -1095,6 +1107,12 @@
             };
         @endphp
         <footer class="site-footer">
+            <div class="site-footer__stripes" aria-hidden="true">
+                <div class="site-footer__stripe site-footer__stripe--1"></div>
+                <div class="site-footer__stripe site-footer__stripe--2"></div>
+                <div class="site-footer__stripe site-footer__stripe--3"></div>
+                <div class="site-footer__stripe site-footer__stripe--4"></div>
+            </div>
             <div class="site-footer__inner">
                 @if ($footerLoc !== '' || $footerPhone !== '' || $footerMail !== '')
                     <ul class="footer-contact">
