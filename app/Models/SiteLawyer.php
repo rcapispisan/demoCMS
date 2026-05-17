@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class SiteLawyer extends Model
 {
@@ -20,11 +22,18 @@ class SiteLawyer extends Model
 
     protected $fillable = [
         'sort_order',
+        'category_id',
+        'slug',
         'name',
         'position',
         'photo_path',
         'body_text',
     ];
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(SiteLawyerCategory::class, 'category_id');
+    }
 
     public function photoPublicUrl(): ?string
     {
@@ -48,5 +57,46 @@ class SiteLawyer extends Model
         }
 
         $this->photo_path = null;
+    }
+
+    public function profileUrl(string $lawyersPageSlug): string
+    {
+        return route('public.lawyer.show', [
+            'pageSlug' => $lawyersPageSlug,
+            'lawyerSlug' => $this->slug,
+        ]);
+    }
+
+    public static function uniqueSlug(string $name, ?int $exceptId = null): string
+    {
+        $base = Str::slug($name) ?: 'lawyer';
+        $slug = $base;
+        $n = 2;
+
+        while (
+            static::query()
+                ->where('slug', $slug)
+                ->when($exceptId, fn ($q) => $q->where('id', '!=', $exceptId))
+                ->exists()
+        ) {
+            $slug = $base.'-'.$n;
+            $n++;
+        }
+
+        return $slug;
+    }
+
+    public function bodyHtml(): string
+    {
+        $raw = trim((string) ($this->body_text ?? ''));
+        if ($raw === '') {
+            return '';
+        }
+
+        if (! preg_match('/<[a-z][^>]*>/i', $raw)) {
+            return nl2br(e($raw));
+        }
+
+        return $raw;
     }
 }

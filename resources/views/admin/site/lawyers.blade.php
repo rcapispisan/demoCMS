@@ -4,10 +4,10 @@
 <x-admin-layout title="Our lawyers">
     <div class="card">
         <h2>Our lawyers</h2>
-        <p class="muted">Same idea as <strong>Header</strong> and <strong>Footer</strong>: one roster for the whole site. It appears on the page whose slug you choose below (default <code>{{ $defaultSlug }}</code>), above that page’s blocks.</p>
+        <p class="muted">One roster for the whole site, grouped by category. Shown on the page slug you choose below (default <code>{{ $defaultSlug }}</code>). Each lawyer has their own profile page (no popout).</p>
 
-        @if (! $lawyersTableReady || ! $lawyersSlugColumnReady)
-            <p style="color:#b91c1c; margin-top:10px;">Run <code>php artisan migrate --force</code> on this server to create the <code>site_lawyers</code> table and settings column.</p>
+        @if (! $lawyersTableReady || ! $lawyersSlugColumnReady || ! ($lawyersCategoriesReady ?? false))
+            <p style="color:#b91c1c; margin-top:10px;">Run <code>php artisan migrate --force</code> on this server for lawyer categories and profile URLs.</p>
         @else
             @error('schema')
                 <p style="color:#b91c1c;">{{ $message }}</p>
@@ -28,10 +28,36 @@
                         </option>
                     @endforeach
                 </select>
-                <p class="muted" style="margin:6px 0 16px;">Example: pick <strong>lawyers-team</strong> here if that is the page you use in navigation.</p>
+                <p class="muted" style="margin:6px 0 20px;">Profile URLs: <code>/{{ $settings->lawyersPageSlug() ?? $defaultSlug }}/person-slug</code></p>
+
+                <strong>Categories</strong>
+                <p class="muted" style="margin:4px 0 10px;">e.g. Partners, Associates, Of Counsel. These headings appear on the public Our Lawyers page.</p>
+
+                <div id="site-lawyer-category-rows">
+                    @foreach ($categories as $cIndex => $cat)
+                        <div class="card site-lawyer-category-row" style="margin-bottom:10px;background:#f8fafc;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                                <strong>Category</strong>
+                                <div>
+                                    <button type="button" onclick="moveSiteLawyerCategoryRow(this, -1)">Up</button>
+                                    <button type="button" onclick="moveSiteLawyerCategoryRow(this, 1)">Down</button>
+                                </div>
+                            </div>
+                            <input type="hidden" name="categories[{{ $cIndex }}][id]" value="{{ $cat->id }}">
+                            <label>Name</label>
+                            <input name="categories[{{ $cIndex }}][name]" value="{{ old('categories.'.$cIndex.'.name', $cat->name) }}" maxlength="255" style="max-width:320px;">
+                            <label style="margin-top:8px; display:block;">
+                                <input type="checkbox" name="categories[{{ $cIndex }}][remove]" value="1"> Remove category
+                            </label>
+                        </div>
+                    @endforeach
+                </div>
+                <p style="margin:8px 0 20px;">
+                    <button type="button" onclick="addSiteLawyerCategoryRow()">Add category</button>
+                </p>
 
                 <strong>People</strong>
-                <p class="muted" style="margin:4px 0 10px;">Bio is <strong>HTML</strong> on the public site (e.g. <code>&lt;p&gt;</code>, <code>&lt;ul&gt;</code>, <code>&lt;strong&gt;</code>). Visitors see <em>Click to view</em> on hover, then a full popout with <strong>Close</strong> (only trusted editors should paste HTML).</p>
+                <p class="muted" style="margin:4px 0 10px;">Bio is <strong>HTML</strong> on the profile page. Assign each person to a category.</p>
 
                 <div id="site-lawyer-rows">
                     @foreach ($members as $index => $m)
@@ -51,6 +77,12 @@
                                     </div>
                                 @endif
                                 <div style="flex:1; min-width:200px;">
+                                    <label>Category</label>
+                                    <select name="members[{{ $index }}][category_id]" style="max-width:280px; margin-bottom:10px;">
+                                        @foreach ($categories as $cat)
+                                            <option value="{{ $cat->id }}" {{ (int) old('members.'.$index.'.category_id', $m->category_id) === (int) $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                                        @endforeach
+                                    </select>
                                     <div class="row">
                                         <div>
                                             <label>Name</label>
@@ -61,6 +93,9 @@
                                             <input name="members[{{ $index }}][position]" value="{{ old('members.'.$index.'.position', $m->position) }}" maxlength="255">
                                         </div>
                                     </div>
+                                    @if ($m->slug)
+                                        <p class="muted" style="margin:6px 0 0; font-size:12px;">Profile: <code>/{{ $settings->lawyersPageSlug() ?? $defaultSlug }}/{{ $m->slug }}</code></p>
+                                    @endif
                                     <label>Replace photo</label>
                                     <input type="file" name="members[{{ $index }}][photo]" accept="image/*,.svg">
                                     <label>Info text</label>
@@ -81,17 +116,29 @@
 
             <script>
                 (function () {
+                    const lawyerCategories = @json($categories->map(fn ($c) => ['id' => $c->id, 'name' => $c->name])->values());
                     let nextLawyerIndex = {{ $members->count() }};
+                    let nextCategoryIndex = {{ $categories->count() }};
 
-                    function renumberSiteLawyerRows() {
-                        const container = document.getElementById('site-lawyer-rows');
+                    function categorySelectHtml(selectedId) {
+                        return lawyerCategories.map(function (c) {
+                            const sel = String(selectedId) === String(c.id) ? ' selected' : '';
+                            return '<option value="' + c.id + '"' + sel + '>' + escapeHtml(c.name) + '</option>';
+                        }).join('');
+                    }
+
+                    function escapeHtml(s) {
+                        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+                    }
+
+                    function renumberRows(containerId, rowClass, fieldPrefix) {
+                        const container = document.getElementById(containerId);
                         if (!container) return;
-                        const rows = Array.from(container.querySelectorAll('.site-lawyer-row'));
-                        rows.forEach(function (row, idx) {
-                            row.querySelectorAll('[name^="members["]').forEach(function (input) {
+                        container.querySelectorAll('.' + rowClass).forEach(function (row, idx) {
+                            row.querySelectorAll('[name^="' + fieldPrefix + '["]').forEach(function (input) {
                                 const n = input.getAttribute('name');
                                 if (!n) return;
-                                input.setAttribute('name', n.replace(/members\[\d+]/, 'members[' + idx + ']'));
+                                input.setAttribute('name', n.replace(new RegExp(fieldPrefix + '\\[\\d+\\]'), fieldPrefix + '[' + idx + ']'));
                             });
                         });
                     }
@@ -106,13 +153,52 @@
                         if (nextIdx < 0 || nextIdx >= siblings.length) return;
                         if (dir < 0) container.insertBefore(row, siblings[nextIdx]);
                         else container.insertBefore(siblings[nextIdx], row);
-                        renumberSiteLawyerRows();
+                        renumberRows('site-lawyer-rows', 'site-lawyer-row', 'members');
+                    };
+
+                    window.moveSiteLawyerCategoryRow = function (btn, dir) {
+                        const row = btn.closest('.site-lawyer-category-row');
+                        const container = document.getElementById('site-lawyer-category-rows');
+                        if (!row || !container) return;
+                        const siblings = Array.from(container.querySelectorAll('.site-lawyer-category-row'));
+                        const idx = siblings.indexOf(row);
+                        const nextIdx = idx + dir;
+                        if (nextIdx < 0 || nextIdx >= siblings.length) return;
+                        if (dir < 0) container.insertBefore(row, siblings[nextIdx]);
+                        else container.insertBefore(siblings[nextIdx], row);
+                        renumberRows('site-lawyer-category-rows', 'site-lawyer-category-row', 'categories');
+                    };
+
+                    window.addSiteLawyerCategoryRow = function () {
+                        const i = nextCategoryIndex++;
+                        const container = document.getElementById('site-lawyer-category-rows');
+                        if (!container) return;
+                        const el = document.createElement('div');
+                        el.className = 'card site-lawyer-category-row';
+                        el.style.marginBottom = '10px';
+                        el.style.background = '#f8fafc';
+                        el.innerHTML = `
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                                <strong>Category</strong>
+                                <div>
+                                    <button type="button" onclick="moveSiteLawyerCategoryRow(this, -1)">Up</button>
+                                    <button type="button" onclick="moveSiteLawyerCategoryRow(this, 1)">Down</button>
+                                </div>
+                            </div>
+                            <label>Name</label>
+                            <input name="categories[${i}][name]" maxlength="255" style="max-width:320px;">
+                            <label style="margin-top:8px; display:block;">
+                                <input type="checkbox" name="categories[${i}][remove]" value="1"> Remove category
+                            </label>`;
+                        container.appendChild(el);
+                        renumberRows('site-lawyer-category-rows', 'site-lawyer-category-row', 'categories');
                     };
 
                     window.addSiteLawyerRow = function () {
                         const i = nextLawyerIndex++;
                         const container = document.getElementById('site-lawyer-rows');
                         if (!container) return;
+                        const defaultCatId = lawyerCategories.length ? lawyerCategories[0].id : '';
                         const el = document.createElement('div');
                         el.className = 'card site-lawyer-row';
                         el.style.marginBottom = '12px';
@@ -127,6 +213,8 @@
                             </div>
                             <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start;">
                                 <div style="flex:1; min-width:200px;">
+                                    <label>Category</label>
+                                    <select name="members[${i}][category_id]" style="max-width:280px; margin-bottom:10px;">${categorySelectHtml(defaultCatId)}</select>
                                     <div class="row">
                                         <div>
                                             <label>Name</label>
@@ -140,21 +228,20 @@
                                     <label>Photo</label>
                                     <input type="file" name="members[${i}][photo]" accept="image/*,.svg">
                                     <label>Info text</label>
-                                    <textarea name="members[${i}][body_text]" rows="6" maxlength="8000" placeholder="HTML bio, e.g. &lt;p&gt;…&lt;/p&gt;"></textarea>
+                                    <textarea name="members[${i}][body_text]" rows="6" maxlength="8000" placeholder="HTML bio"></textarea>
                                     <label style="margin-top:8px; display:block;">
                                         <input type="checkbox" name="members[${i}][remove]" value="1"> Remove this person
                                     </label>
                                 </div>
                             </div>`;
                         container.appendChild(el);
-                        renumberSiteLawyerRows();
+                        renumberRows('site-lawyer-rows', 'site-lawyer-row', 'members');
                     };
+
                     document.addEventListener('DOMContentLoaded', function () {
-                        const c = document.getElementById('site-lawyer-rows');
-                        if (c && c.querySelectorAll('.site-lawyer-row').length === 0) {
-                            addSiteLawyerRow();
-                        } else {
-                            renumberSiteLawyerRows();
+                        const catContainer = document.getElementById('site-lawyer-category-rows');
+                        if (catContainer && catContainer.querySelectorAll('.site-lawyer-category-row').length === 0) {
+                            addSiteLawyerCategoryRow();
                         }
                     });
                 })();

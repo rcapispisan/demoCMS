@@ -13,6 +13,7 @@ use App\Http\Controllers\Auth\AcceptInvitationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\PublicLawyerController;
 use App\Http\Controllers\PublicPageController;
 
 Route::get('/admin/login', [LoginController::class, 'show'])->name('login');
@@ -68,4 +69,8 @@ Route::prefix('admin')->middleware('auth')->group(function () {
 
 Route::get('/', [PublicPageController::class, 'home'])->name('public.root');
 Route::get('/home', [PublicPageController::class, 'home'])->name('public.home');
+Route::get('/{pageSlug}/{lawyerSlug}', [PublicLawyerController::class, 'show'])
+    ->where('pageSlug', '[a-z0-9][a-z0-9-]*')
+    ->where('lawyerSlug', '[a-z0-9][a-z0-9-]*')
+    ->name('public.lawyer.show');
 Route::get('/{slug}', [PublicPageController::class, 'show'])->name('public.page.slug');

@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page;
-use App\Models\SiteLawyer;
 use App\Models\SiteSetting;
+use App\Support\SiteLawyers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 
@@ -35,14 +35,14 @@ class PublicPageController extends Controller
             ->get();
 
         $lawyersPageSlug = 'our-lawyers';
-        $siteTeamMembers = collect();
+        $lawyerCategories = collect();
         if (Schema::hasTable('site_settings') && Schema::hasColumn('site_settings', 'lawyers_page_slug')) {
             $lawyersPageSlug = SiteSetting::current()->lawyersPageSlug();
         } elseif (Schema::hasTable('site_settings')) {
             $lawyersPageSlug = (string) config('fajardo.lawyers_page_slug', 'our-lawyers');
         }
-        if ($page->slug === $lawyersPageSlug && Schema::hasTable('site_lawyers')) {
-            $siteTeamMembers = SiteLawyer::query()->orderBy('sort_order')->get();
+        if ($page->slug === $lawyersPageSlug) {
+            $lawyerCategories = SiteLawyers::categoriesWithMembers();
         }
 
         return view('public.page', [
@@ -50,7 +50,7 @@ class PublicPageController extends Controller
             'version' => $page->currentVersion,
             'navPages' => $navPages,
             'lawyersPageSlug' => $lawyersPageSlug,
-            'siteTeamMembers' => $siteTeamMembers,
+            'lawyerCategories' => $lawyerCategories,
         ]);
     }
 

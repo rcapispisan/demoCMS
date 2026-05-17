@@ -1,7 +1,56 @@
 @php
-    /** @var \Illuminate\Support\Collection<int, \App\Models\PageTeamMember|\App\Models\SiteLawyer> $teamMembers */
+    $lawyersPageSlug = $lawyersPageSlug ?? 'our-lawyers';
 @endphp
-@if ($teamMembers->isNotEmpty())
+
+@if (($lawyerCategories ?? collect())->isNotEmpty())
+    <section class="lawyers-team" aria-label="Our lawyers">
+        @foreach ($lawyerCategories as $category)
+            <div class="lawyers-team__group">
+                <h2 class="lawyers-team__category">{{ $category->name }}</h2>
+                <div class="lawyers-team__grid">
+                    @foreach ($category->lawyers as $member)
+                        @php
+                            $photoUrl = $member->photoPublicUrl();
+                            $name = trim((string) ($member->name ?? ''));
+                            $position = trim((string) ($member->position ?? ''));
+                            $profileUrl = $member->slug
+                                ? $member->profileUrl($lawyersPageSlug)
+                                : null;
+                        @endphp
+                        <article class="lawyer-card">
+                            <div class="lawyer-card__cell">
+                                @if ($profileUrl)
+                                    <a href="{{ $profileUrl }}" class="lawyer-card__link">
+                                        @if ($photoUrl)
+                                            <img class="lawyer-card__img" src="{{ $photoUrl }}" alt="" width="160" height="160" loading="lazy">
+                                        @else
+                                            <div class="lawyer-card__img lawyer-card__img--placeholder" aria-hidden="true"></div>
+                                        @endif
+                                        <span class="lawyer-card__hint">View profile</span>
+                                    </a>
+                                @else
+                                    <div class="lawyer-card__static">
+                                        @if ($photoUrl)
+                                            <img class="lawyer-card__img" src="{{ $photoUrl }}" alt="" width="160" height="160" loading="lazy">
+                                        @else
+                                            <div class="lawyer-card__img lawyer-card__img--placeholder" aria-hidden="true"></div>
+                                        @endif
+                                    </div>
+                                @endif
+                                @if ($name !== '' || $position !== '')
+                                    <div class="lawyer-card__meta">
+                                        @if ($name !== '')<div class="lawyer-card__name">{{ $name }}</div>@endif
+                                        @if ($position !== '')<div class="lawyer-card__position">{{ $position }}</div>@endif
+                                    </div>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        @endforeach
+    </section>
+@elseif (($teamMembers ?? collect())->isNotEmpty())
     <section class="lawyers-team" aria-label="Team" data-lawyers-team>
         <div class="lawyers-team__grid">
             @foreach ($teamMembers as $member)
@@ -30,7 +79,7 @@
                                 <span class="lawyer-card__hint">Click to view</span>
                             </button>
                             @if ($name !== '' || $position !== '')
-                                <div class="lawyer-card__meta" aria-hidden="false">
+                                <div class="lawyer-card__meta">
                                     @if ($name !== '')<div class="lawyer-card__name">{{ $name }}</div>@endif
                                     @if ($position !== '')<div class="lawyer-card__position">{{ $position }}</div>@endif
                                 </div>
@@ -50,7 +99,7 @@
                                 </div>
                             </dialog>
                         @else
-                            <div class="lawyer-card__static" aria-hidden="false">
+                            <div class="lawyer-card__static">
                                 @if ($photoUrl)
                                     <img class="lawyer-card__img" src="{{ $photoUrl }}" alt="" width="160" height="160" loading="lazy">
                                 @else
@@ -58,7 +107,7 @@
                                 @endif
                             </div>
                             @if ($name !== '' || $position !== '')
-                                <div class="lawyer-card__meta" aria-hidden="false">
+                                <div class="lawyer-card__meta">
                                     @if ($name !== '')<div class="lawyer-card__name">{{ $name }}</div>@endif
                                     @if ($position !== '')<div class="lawyer-card__position">{{ $position }}</div>@endif
                                 </div>
