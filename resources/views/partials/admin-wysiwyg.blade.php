@@ -62,14 +62,18 @@
 
             try {
                 const editor = SUNEDITOR.create(ta, {
-                    height: '220px',
-                    minHeight: '140px',
+                    height: '260px',
+                    minHeight: '160px',
                     width: '100%',
                     display: 'block',
                     buttonList: [
                         ['undo', 'redo'],
-                        ['bold', 'italic', 'underline'],
-                        ['list', 'link'],
+                        ['bold', 'italic', 'underline', 'strike'],
+                        ['removeFormat'],
+                        ['fontColor', 'hiliteColor'],
+                        ['align'],
+                        ['list'],
+                        ['horizontalRule', 'link'],
                         ['codeView'],
                     ],
                 });
@@ -118,12 +122,31 @@
             });
         };
 
-        window.getAdminWysiwygInsertTarget = function (ta) {
+        window.insertAdminWysiwygImage = function (ta, url) {
+            const safeUrl = (url || '').replace(/"/g, '&quot;');
+            const html = '<img src="' + safeUrl + '" alt="" style="max-width:100%;height:auto;">';
             const editor = window.__adminWysiwygEditors.get(ta);
-            if (!editor) {
-                return null;
+
+            if (editor) {
+                try {
+                    if (typeof editor.insertHTML === 'function') {
+                        editor.insertHTML(html, true);
+                        return true;
+                    }
+                    if (editor.core && typeof editor.core.insertHTML === 'function') {
+                        editor.core.insertHTML(html, true);
+                        return true;
+                    }
+                } catch (e) {
+                    console.warn('SunEditor insertHTML failed', e);
+                }
             }
-            return editor.core || editor;
+
+            ta.value = (ta.value || '') + html;
+            if (editor && typeof editor.setContents === 'function') {
+                editor.setContents(ta.value);
+            }
+            return true;
         };
     })();
 </script>

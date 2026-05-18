@@ -215,30 +215,9 @@
         let mediaPickerMode = 'image';
         let mediaPickerTargetInput = null;
         let mediaPickerCarouselTextarea = null;
-        let mediaPickerWysiwygCore = null;
         let mediaPickerWysiwygTextarea = null;
 
         const imageMediaExtensions = /\.(jpe?g|png|gif|webp|svg)$/i;
-
-        function wysiwygInsertImage(target, url) {
-            const safeUrl = (url || '').replace(/"/g, '&quot;');
-            const html = '<img src="' + safeUrl + '" alt="" style="max-width:100%;height:auto;">';
-            if (target && typeof target.insertHTML === 'function') {
-                target.insertHTML(html);
-                return true;
-            }
-            return false;
-        }
-
-        window.openAdminWysiwygMediaPicker = function (core) {
-            mediaPickerMode = 'wysiwyg';
-            mediaPickerTargetInput = null;
-            mediaPickerCarouselTextarea = null;
-            mediaPickerWysiwygCore = core;
-            mediaPickerWysiwygTextarea = null;
-            renderMediaPickerGrid();
-            document.getElementById('mediaPickerBackdrop').classList.add('show');
-        };
 
         window.openHtmlBlockMediaPicker = function (btn) {
             const card = btn.closest('.card');
@@ -248,10 +227,7 @@
             mediaPickerMode = 'wysiwyg';
             mediaPickerTargetInput = null;
             mediaPickerCarouselTextarea = null;
-            mediaPickerWysiwygCore = typeof window.getAdminWysiwygInsertTarget === 'function'
-                ? window.getAdminWysiwygInsertTarget(ta)
-                : null;
-            mediaPickerWysiwygTextarea = mediaPickerWysiwygCore ? null : ta;
+            mediaPickerWysiwygTextarea = ta;
 
             if (typeof window.initAdminWysiwyg === 'function') {
                 window.initAdminWysiwyg(card);
@@ -449,7 +425,7 @@
                             <button type="button" onclick="removeBlock(this)">Remove</button>
                         </div>
                     </div>
-                    <div class="muted">Visual editor — optional: [[p]]...[[/p]] and [[br]] placeholders</div>
+                    <div class="muted" style="margin:0 0 8px;">Visual editor. Use <strong>Insert image from uploads</strong> for site images. Optional: [[p]]…[[/p]] and [[br]] placeholders.</div>
                     <div style="display:flex; justify-content:flex-end; margin:0 0 6px;">
                         <button type="button" onclick="openHtmlBlockMediaPicker(this)">Insert image from uploads…</button>
                     </div>
@@ -474,7 +450,6 @@
             if (bd) bd.classList.remove('show');
             mediaPickerTargetInput = null;
             mediaPickerCarouselTextarea = null;
-            mediaPickerWysiwygCore = null;
             mediaPickerWysiwygTextarea = null;
         }
 
@@ -584,7 +559,6 @@
         function openMediaPicker(btn) {
             mediaPickerMode = 'image';
             mediaPickerCarouselTextarea = null;
-            mediaPickerWysiwygCore = null;
             mediaPickerWysiwygTextarea = null;
             const card = btn.closest('.card');
             mediaPickerTargetInput = card.querySelector('input[data-field="src"]');
@@ -595,7 +569,6 @@
         function openCarouselMediaPicker(btn) {
             mediaPickerMode = 'carousel';
             mediaPickerTargetInput = null;
-            mediaPickerWysiwygCore = null;
             mediaPickerWysiwygTextarea = null;
             const card = btn.closest('.card');
             mediaPickerCarouselTextarea = card.querySelector('textarea[data-field="images_json"]');
@@ -604,20 +577,17 @@
         }
 
         function pickMediaUrl(url) {
-            if (mediaPickerMode === 'wysiwyg') {
-                if (mediaPickerWysiwygCore && wysiwygInsertImage(mediaPickerWysiwygCore, url)) {
-                    closeMediaPicker();
-                    showAdminToast('Image inserted');
-                    return;
-                }
-                if (mediaPickerWysiwygTextarea) {
+            if (mediaPickerMode === 'wysiwyg' && mediaPickerWysiwygTextarea) {
+                if (typeof window.insertAdminWysiwygImage === 'function') {
+                    window.insertAdminWysiwygImage(mediaPickerWysiwygTextarea, url);
+                } else {
                     const safeUrl = (url || '').replace(/"/g, '&quot;');
-                    const html = '<img src="' + safeUrl + '" alt="" style="max-width:100%;height:auto;">';
-                    mediaPickerWysiwygTextarea.value = (mediaPickerWysiwygTextarea.value || '') + html;
-                    closeMediaPicker();
-                    showAdminToast('Image HTML appended');
-                    return;
+                    mediaPickerWysiwygTextarea.value = (mediaPickerWysiwygTextarea.value || '')
+                        + '<img src="' + safeUrl + '" alt="" style="max-width:100%;height:auto;">';
                 }
+                closeMediaPicker();
+                showAdminToast('Image inserted');
+                return;
             }
             if (mediaPickerMode === 'carousel' && mediaPickerCarouselTextarea) {
                 let arr = [];

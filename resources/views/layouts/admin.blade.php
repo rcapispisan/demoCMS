@@ -144,7 +144,7 @@
             position: fixed;
             inset: 0;
             background: rgba(0,0,0,0.45);
-            z-index: 9998;
+            z-index: 10050;
             align-items: center;
             justify-content: center;
             padding: 16px;
