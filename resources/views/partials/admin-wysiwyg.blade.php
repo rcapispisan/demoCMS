@@ -29,24 +29,6 @@
         window.__adminWysiwygEditors = window.__adminWysiwygEditors || new Map();
         window.__adminWysiwygPending = window.__adminWysiwygPending || new Set();
 
-        function registerMediaLibraryPlugin() {
-            if (typeof SUNEDITOR === 'undefined' || SUNEDITOR.plugins.mediaLibrary) {
-                return;
-            }
-
-            SUNEDITOR.plugins.mediaLibrary = {
-                name: 'mediaLibrary',
-                display: 'command',
-                title: 'Insert image from uploads',
-                innerHTML: '<span class="se-btn-text" style="font-size:11px;">Image</span>',
-                action: function () {
-                    if (typeof window.openAdminWysiwygMediaPicker === 'function') {
-                        window.openAdminWysiwygMediaPicker(this);
-                    }
-                },
-            };
-        }
-
         function wrapTextarea(ta) {
             if (ta.closest('.wysiwyg-html-block-wrap')) {
                 return ta.closest('.wysiwyg-html-block-wrap');
@@ -79,8 +61,6 @@
             }
 
             try {
-                registerMediaLibraryPlugin();
-
                 const editor = SUNEDITOR.create(ta, {
                     height: '220px',
                     minHeight: '140px',
@@ -90,7 +70,6 @@
                         ['undo', 'redo'],
                         ['bold', 'italic', 'underline'],
                         ['list', 'link'],
-                        ['mediaLibrary'],
                         ['codeView'],
                     ],
                 });
