@@ -333,6 +333,13 @@
                 display: inline-flex;
                 position: relative;
                 z-index: 212;
+                background: var(--stripe-base);
+                border-color: rgba(255, 255, 255, 0.22);
+            }
+
+            .primary-nav__toggle:hover {
+                background: var(--navy-1);
+                border-color: rgba(255, 255, 255, 0.35);
             }
 
             .primary-nav {
@@ -348,7 +355,7 @@
                 padding: 8px;
                 border-radius: 12px;
                 border: 1px solid rgba(255, 255, 255, 0.12);
-                background: var(--header-stripe-base);
+                background-color: var(--stripe-base);
                 box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
             }
 
@@ -359,6 +366,11 @@
             .primary-nav a {
                 text-align: left;
                 border-radius: 8px;
+                color: rgba(255, 255, 255, 0.88);
+            }
+
+            .primary-nav a.is-active {
+                color: #fff;
             }
         }
 
