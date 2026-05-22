@@ -160,16 +160,16 @@
         .brand {
             display: flex;
             flex-direction: column;
-            align-items: center;
+            align-items: flex-start;
             gap: 14px;
             width: 100%;
             max-width: var(--content-max);
-            margin: 0 auto 10px;
+            margin: 0 0 10px;
         }
 
         .brand__mark {
-            margin: 0 auto;
-            width: min(560px, 100%);
+            margin: 0;
+            width: auto;
             max-width: 100%;
             display: block;
             background: transparent;
@@ -180,9 +180,9 @@
 
         .brand__mark svg { width: 36px; height: 36px; color: #0b1f3d; }
         .brand__logo {
-            width: 100%;
+            width: auto;
             height: auto;
-            object-fit: contain;
+            max-width: 100%;
             border-radius: 0;
             display: block;
             vertical-align: top;
@@ -1052,7 +1052,7 @@
                 @php
                     $hasUploadedLogo = (bool) ($siteSettings->header_logo_path ?? null);
                 @endphp
-                <div class="brand brand--logo-centered" aria-label="Site header">
+                <div class="brand" aria-label="Site header">
                     <div
                         class="brand__mark @if (! $hasUploadedLogo) brand__mark--placeholder @endif"
                         title="{{ $hasUploadedLogo ? 'Logo' : 'No logo uploaded' }}"
