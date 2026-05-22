@@ -153,24 +153,35 @@
             z-index: 2;
             max-width: 1120px;
             margin: 0 auto;
-            padding: 28px 18px 18px;
-            text-align: center;
+            padding: 16px 18px 14px;
+            text-align: left;
+        }
+
+        .site-header__bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px 20px;
+            max-width: var(--content-max);
+            margin: 0;
         }
 
         .brand {
             display: flex;
-            flex-direction: column;
+            flex-direction: row;
             align-items: center;
-            gap: 14px;
-            width: 100%;
-            max-width: var(--content-max);
-            margin: 0 auto 10px;
+            gap: 12px;
+            width: auto;
+            flex: 0 1 auto;
+            min-width: 0;
+            margin: 0;
         }
 
         .brand__mark {
-            margin: 0 auto;
-            width: min(560px, 100%);
-            max-width: 100%;
+            margin: 0;
+            width: auto;
+            max-width: min(300px, 52vw);
             display: block;
             background: transparent;
             box-shadow: none;
@@ -211,15 +222,19 @@
         }
 
         .site-header__nav {
-            margin-top: 22px;
-            width: 100%;
+            margin-top: 0;
+            width: auto;
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            justify-content: flex-end;
         }
 
         .primary-nav {
             display: flex;
             flex-wrap: wrap;
-            gap: 18px;
-            justify-content: center;
+            gap: 10px 14px;
+            justify-content: flex-end;
             font-size: 14px;
             letter-spacing: 0.02em;
         }
@@ -298,11 +313,19 @@
                 overflow: visible;
             }
 
+            .site-header__bar {
+                align-items: flex-start;
+            }
+
+            .brand__mark {
+                max-width: min(220px, 56vw);
+            }
+
             .site-header__nav {
                 position: relative;
                 display: flex;
                 justify-content: flex-end;
-                margin-top: 14px;
+                margin-top: 0;
                 z-index: 210;
             }
 
@@ -420,7 +443,7 @@
         .page-content {
             max-width: var(--content-max);
             min-width: 320px;
-            margin-left: auto;
+            margin-left: 0;
             margin-right: auto;
         }
 
@@ -1051,22 +1074,23 @@
             <div class="site-header__inner">
                 @php
                     $hasUploadedLogo = (bool) ($siteSettings->header_logo_path ?? null);
+                    $activeNavSlug = $currentNavSlug ?? null;
                 @endphp
-                <div class="brand brand--logo-centered" aria-label="Site header">
-                    <div
-                        class="brand__mark @if (! $hasUploadedLogo) brand__mark--placeholder @endif"
-                        title="{{ $hasUploadedLogo ? 'Logo' : 'No logo uploaded' }}"
-                    >
-                        @if ($hasUploadedLogo)
-                            <img class="brand__logo" src="{{ $siteSettings->headerLogoPublicUrl() }}" alt="Site logo">
-                        @else
-                            <span class="brand__logo-placeholder">No logo</span>
-                        @endif
+                <div class="site-header__bar">
+                    <div class="brand" aria-label="Site header">
+                        <div
+                            class="brand__mark @if (! $hasUploadedLogo) brand__mark--placeholder @endif"
+                            title="{{ $hasUploadedLogo ? 'Logo' : 'No logo uploaded' }}"
+                        >
+                            @if ($hasUploadedLogo)
+                                <img class="brand__logo" src="{{ $siteSettings->headerLogoPublicUrl() }}" alt="Site logo">
+                            @else
+                                <span class="brand__logo-placeholder">No logo</span>
+                            @endif
+                        </div>
                     </div>
-                </div>
 
-                @php $activeNavSlug = $currentNavSlug ?? null; @endphp
-                <div class="site-header__nav" data-mobile-nav>
+                    <div class="site-header__nav" data-mobile-nav>
                     <button
                         type="button"
                         class="primary-nav__toggle"
@@ -1085,6 +1109,7 @@
                             <a href="{{ $navHref }}" class="{{ $navActive ? 'is-active' : '' }}" @if ($navActive) aria-current="page" @endif>{{ $navPage->title }}</a>
                         @endforeach
                     </nav>
+                    </div>
                 </div>
             </div>
         </header>
