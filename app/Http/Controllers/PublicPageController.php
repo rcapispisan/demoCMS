@@ -42,7 +42,7 @@ class PublicPageController extends Controller
             $lawyersPageSlug = (string) config('fajardo.lawyers_page_slug', 'our-lawyers');
         }
         if ($page->slug === $lawyersPageSlug) {
-            $lawyerCategories = SiteLawyers::categoriesWithMembers();
+            $lawyerCategories = SiteLawyers::categoriesForPublic();
         }
 
         return view('public.page', [

@@ -435,15 +435,9 @@
             line-height: 1.15;
         }
         .lawyer-profile__position {
-            margin: 0 0 6px;
+            margin: 0;
             font-size: 16px;
             color: var(--muted);
-        }
-        .lawyer-profile__category {
-            margin: 0;
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
         }
         .content {
             max-width: 1120px;
@@ -789,11 +783,24 @@
         }
         .lawyers-team__grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 28px 20px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 28px 16px;
             justify-items: center;
             max-width: 960px;
             margin: 0 auto;
+        }
+
+        @media (min-width: 540px) {
+            .lawyers-team__grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 28px 20px;
+            }
+        }
+
+        @media (min-width: 800px) {
+            .lawyers-team__grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
         }
         .lawyer-card__link {
             position: relative;

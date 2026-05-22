@@ -4,7 +4,7 @@
 <x-admin-layout title="Our lawyers">
     <div class="card">
         <h2>Our lawyers</h2>
-        <p class="muted">One roster for the whole site, grouped by category. Shown on the page slug you choose below (default <code>{{ $defaultSlug }}</code>). Each lawyer has their own profile page (no popout).</p>
+        <p class="muted">One roster for the whole site, grouped by category. Shown on the page slug you choose below (default <code>{{ $defaultSlug }}</code>). Each lawyer has their own profile page (no popout). Every category heading appears on the public page; assign each person to a category so they show under that heading.</p>
 
         @if (! $lawyersTableReady || ! $lawyersSlugColumnReady || ! ($lawyersCategoriesReady ?? false))
             <p style="color:#b91c1c; margin-top:10px;">Run <code>php artisan migrate --force</code> on this server for lawyer categories and profile URLs.</p>

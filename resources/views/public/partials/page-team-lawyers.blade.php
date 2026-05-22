@@ -7,6 +7,7 @@
         @foreach ($lawyerCategories as $category)
             <div class="lawyers-team__group">
                 <h2 class="lawyers-team__category">{{ $category->name }}</h2>
+                @if ($category->lawyers->isNotEmpty())
                 <div class="lawyers-team__grid">
                     @foreach ($category->lawyers as $member)
                         @php
@@ -47,6 +48,7 @@
                         </article>
                     @endforeach
                 </div>
+                @endif
             </div>
         @endforeach
     </section>

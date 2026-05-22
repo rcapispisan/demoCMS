@@ -23,9 +23,6 @@
                 @if ($position !== '')
                     <p class="lawyer-profile__position">{{ $position }}</p>
                 @endif
-                @if ($lawyer->category)
-                    <p class="lawyer-profile__category muted">{{ $lawyer->category->name }}</p>
-                @endif
             </div>
         </header>
 

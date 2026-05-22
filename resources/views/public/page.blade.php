@@ -16,14 +16,22 @@
         @endphp
 
         {!! $parts[0] !!}
-        @if (($lawyerCategories ?? collect())->isNotEmpty() && $page->slug === ($lawyersPageSlug ?? 'our-lawyers'))
+        @php
+            $isLawyersPage = $page->slug === ($lawyersPageSlug ?? 'our-lawyers');
+            $siteLawyerCategories = $isLawyersPage ? ($lawyerCategories ?? collect()) : collect();
+            $useSiteLawyers = $siteLawyerCategories->isNotEmpty();
+        @endphp
+        @if ($useSiteLawyers)
             @include('public.partials.page-team-lawyers', [
-                'lawyerCategories' => $lawyerCategories,
+                'lawyerCategories' => $siteLawyerCategories,
                 'lawyersPageSlug' => $lawyersPageSlug ?? 'our-lawyers',
+                'teamMembers' => collect(),
             ])
-        @endif
-        @if ($page->isLawyersTemplate())
-            @include('public.partials.page-team-lawyers', ['teamMembers' => $page->teamMembers])
+        @elseif ($page->isLawyersTemplate() && $page->teamMembers->isNotEmpty())
+            @include('public.partials.page-team-lawyers', [
+                'lawyerCategories' => collect(),
+                'teamMembers' => $page->teamMembers,
+            ])
         @endif
         <div class="blocks">
             @foreach ($version->blocks as $block)

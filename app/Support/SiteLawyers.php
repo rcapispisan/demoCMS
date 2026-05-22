@@ -10,9 +10,11 @@ use Illuminate\Support\Facades\Schema;
 class SiteLawyers
 {
     /**
+     * All categories in admin order (including empty groups).
+     *
      * @return Collection<int, SiteLawyerCategory>
      */
-    public static function categoriesWithMembers(): Collection
+    public static function categoriesForPublic(): Collection
     {
         if (! Schema::hasTable('site_lawyer_categories') || ! Schema::hasTable('site_lawyers')) {
             return collect();
@@ -22,8 +24,15 @@ class SiteLawyers
             ->with(['lawyers' => fn ($q) => $q->orderBy('sort_order')->orderBy('id')])
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->get()
-            ->filter(fn (SiteLawyerCategory $cat) => $cat->lawyers->isNotEmpty());
+            ->get();
+    }
+
+    /** @return Collection<int, SiteLawyerCategory> */
+    public static function categoriesWithMembers(): Collection
+    {
+        return static::categoriesForPublic()
+            ->filter(fn (SiteLawyerCategory $cat) => $cat->lawyers->isNotEmpty())
+            ->values();
     }
 
     /**
