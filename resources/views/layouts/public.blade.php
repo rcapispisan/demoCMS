@@ -164,7 +164,7 @@
             gap: 14px;
             width: 100%;
             max-width: var(--content-max);
-            margin: 0 0 10px;
+            margin: 0 auto 10px;
         }
 
         .brand__mark {
@@ -179,13 +179,21 @@
         }
 
         .brand__mark svg { width: 36px; height: 36px; color: #0b1f3d; }
-        .brand__logo {
+        .site-header .brand__logo {
             width: auto;
             height: auto;
-            max-width: 100%;
+            max-width: none;
+            max-height: none;
             border-radius: 0;
             display: block;
             vertical-align: top;
+            object-fit: none;
+        }
+
+        @media (max-width: 768px) {
+            .site-header .brand__logo {
+                max-width: 100%;
+            }
         }
 
         .brand__mark--placeholder {
@@ -1051,6 +1059,7 @@
             <div class="site-header__inner">
                 @php
                     $hasUploadedLogo = (bool) ($siteSettings->header_logo_path ?? null);
+                    $headerLogoDims = $hasUploadedLogo ? $siteSettings->headerLogoDimensions() : null;
                 @endphp
                 <div class="brand" aria-label="Site header">
                     <div
@@ -1058,7 +1067,15 @@
                         title="{{ $hasUploadedLogo ? 'Logo' : 'No logo uploaded' }}"
                     >
                         @if ($hasUploadedLogo)
-                            <img class="brand__logo" src="{{ $siteSettings->headerLogoPublicUrl() }}" alt="Site logo">
+                            <img
+                                class="brand__logo"
+                                src="{{ $siteSettings->headerLogoPublicUrl() }}"
+                                alt="Site logo"
+                                @if ($headerLogoDims)
+                                    width="{{ $headerLogoDims['width'] }}"
+                                    height="{{ $headerLogoDims['height'] }}"
+                                @endif
+                            >
                         @else
                             <span class="brand__logo-placeholder">No logo</span>
                         @endif

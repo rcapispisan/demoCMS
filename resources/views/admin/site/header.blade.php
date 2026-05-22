@@ -1,7 +1,7 @@
 <x-admin-layout title="Site header">
     <div class="card">
         <h2>Header</h2>
-        <p class="muted">Upload a logo to show centered on the public header. If no logo is set, visitors see a small “No logo” placeholder.</p>
+        <p class="muted">Upload a logo for the public header (above the menu, left-aligned with page content). If no logo is set, visitors see a small “No logo” placeholder.</p>
 
         <form method="post" action="{{ route('admin.site.header.update') }}" enctype="multipart/form-data">
             @csrf
@@ -23,12 +23,23 @@
 
             <label>Logo image</label>
             @if ($settings->header_logo_path)
-                <p class="muted" style="margin:0 0 6px;">Current: <a href="{{ $settings->headerLogoPublicUrl() }}" target="_blank" rel="noopener">view file</a></p>
-                <div style="margin-bottom:10px; max-width:280px;">
+                @php $logoDims = $settings->headerLogoDimensions(); @endphp
+                <p class="muted" style="margin:0 0 6px;">
+                    Current:
+                    <a href="{{ $settings->headerLogoPublicUrl() }}" target="_blank" rel="noopener">open file in new tab</a>
+                    @if ($logoDims)
+                        — stored size <strong>{{ $logoDims['width'] }}×{{ $logoDims['height'] }} px</strong> (this is what the site uses; not resized by the CMS)
+                    @endif
+                </p>
+                <div style="margin-bottom:10px; padding:8px; background:#f4f4f6; border:1px solid #ddd; display:inline-block; max-width:100%;">
                     <img
                         src="{{ $settings->headerLogoPublicUrl() }}"
                         alt=""
-                        style="display:block; width:100%; max-width:100%; height:auto; object-fit:contain; border:1px solid #ddd;"
+                        @if ($logoDims)
+                            width="{{ $logoDims['width'] }}"
+                            height="{{ $logoDims['height'] }}"
+                        @endif
+                        style="display:block; width:auto; height:auto; max-width:100%; border:0;"
                     >
                 </div>
                 <label>
@@ -37,7 +48,7 @@
                 </label>
             @endif
             <input type="file" name="header_logo" accept="image/*,.svg">
-            <p class="muted" style="margin-top:4px;">Upload replaces the previous header logo (if any).</p>
+            <p class="muted" style="margin-top:4px;">Upload replaces the previous header logo (if any). The public site shows the file at its real pixel size (no stretching). Use the size you want on the page (e.g. 500×200).</p>
 
             <p style="margin-top:18px;"><button type="submit">Save header</button></p>
         </form>
