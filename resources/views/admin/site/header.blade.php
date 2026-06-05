@@ -34,26 +34,28 @@
                         — file size <strong>{{ $logoDims['width'] }}×{{ $logoDims['height'] }} px</strong>
                     @endif
                 </p>
-                <div id="header-logo-preview-wrap" style="margin-bottom:10px; padding:12px; background:#0c131d; border:1px solid #ddd; display:inline-block; max-width:100%;">
-                    <img
-                        id="header-logo-preview"
-                        src="{{ $settings->headerLogoPublicUrl() }}"
-                        alt=""
-                        @if ($logoDims)
-                            data-base-width="{{ $logoDims['width'] }}"
-                            data-base-height="{{ $logoDims['height'] }}"
-                            width="{{ (int) round($logoDims['width'] * $logoSizePercent / 100) }}"
-                            height="{{ (int) round($logoDims['height'] * $logoSizePercent / 100) }}"
-                        @endif
-                        style="display:block; width:auto; height:auto; max-width:100%; border:0;"
-                    >
+                <div class="header-logo-admin" style="display:flex; flex-direction:column; align-items:flex-start; gap:10px; width:100%; max-width:100%; margin-bottom:10px;">
+                    <div id="header-logo-preview-wrap" style="padding:12px; background:#0c131d; border:1px solid #ddd; max-width:100%;">
+                        <img
+                            id="header-logo-preview"
+                            src="{{ $settings->headerLogoPublicUrl() }}"
+                            alt=""
+                            @if ($logoDims)
+                                data-base-width="{{ $logoDims['width'] }}"
+                                data-base-height="{{ $logoDims['height'] }}"
+                                width="{{ (int) round($logoDims['width'] * $logoSizePercent / 100) }}"
+                                height="{{ (int) round($logoDims['height'] * $logoSizePercent / 100) }}"
+                            @endif
+                            style="display:block; width:auto; height:auto; max-width:100%; border:0;"
+                        >
+                    </div>
+                    <label style="display:inline-flex; align-items:center; gap:8px; margin:0;">
+                        <input type="checkbox" name="remove_header_logo" value="1" {{ old('remove_header_logo') ? 'checked' : '' }}>
+                        Remove uploaded logo
+                    </label>
                 </div>
-                <label>
-                    <input type="checkbox" name="remove_header_logo" value="1" {{ old('remove_header_logo') ? 'checked' : '' }}>
-                    Remove uploaded logo
-                </label>
             @endif
-            <input type="file" name="header_logo" accept="image/*,.svg">
+            <input type="file" name="header_logo" accept="image/*,.svg" style="width:auto; max-width:100%;">
             <p class="muted" style="margin-top:4px;">Upload replaces the previous header logo (if any).</p>
 
             <label for="header_logo_size_percent" style="margin-top:14px;">Display size (% of file pixels)</label>
