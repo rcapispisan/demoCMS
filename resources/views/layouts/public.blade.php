@@ -70,7 +70,8 @@
         .site-header,
         .site-footer {
             position: relative;
-            overflow: hidden;
+            overflow-x: clip;
+            overflow-y: visible;
             color: var(--white);
             background-color: var(--stripe-base);
             background-repeat: no-repeat;
@@ -160,10 +161,9 @@
 
         .site-header__bar {
             display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px 20px;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0;
             width: 100%;
             max-width: none;
             margin: 0;
@@ -175,22 +175,22 @@
             align-items: center;
             gap: 12px;
             width: auto;
-            flex: 0 1 auto;
+            flex: 0 0 auto;
             min-width: 0;
             margin: 0;
-            margin-right: auto;
+            align-self: flex-start;
         }
 
         .brand__mark {
             margin: 0;
             width: auto;
             max-width: none;
-            display: block;
+            display: inline-block;
             background: transparent;
             box-shadow: none;
-            overflow: hidden;
+            overflow: visible;
             line-height: 0;
-            transform-origin: left center;
+            vertical-align: top;
         }
 
         .brand__mark svg { width: 36px; height: 36px; color: #0b1f3d; }
@@ -202,18 +202,23 @@
             border-radius: 0;
             display: block;
             vertical-align: top;
-            object-fit: none;
+            object-fit: contain;
         }
 
         .brand__mark--has-scale .brand__logo {
             width: calc(var(--logo-base-w, 1px) * var(--logo-scale, 1));
-            height: auto;
+            height: calc(var(--logo-base-h, 1px) * var(--logo-scale, 1));
+            object-fit: contain;
+        }
+
+        .brand__mark--svg-scale .brand__logo {
+            transform: scale(var(--logo-scale, 1));
+            transform-origin: top left;
         }
 
         @media (max-width: 768px) {
-            .site-header .brand__logo,
             .brand__mark--has-scale .brand__logo {
-                max-width: min(100%, calc(var(--logo-base-w, 9999px) * var(--logo-scale, 1)));
+                max-width: 100%;
                 width: auto;
                 height: auto;
             }
@@ -242,19 +247,19 @@
         }
 
         .site-header__nav {
-            margin-top: 0;
-            width: auto;
-            flex: 1 1 auto;
+            margin-top: 22px;
+            width: 100%;
+            flex: 0 0 auto;
             min-width: 0;
             display: flex;
-            justify-content: flex-end;
+            justify-content: center;
         }
 
         .primary-nav {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px 14px;
-            justify-content: flex-end;
+            gap: 10px 18px;
+            justify-content: center;
             font-size: 14px;
             letter-spacing: 0.02em;
         }
@@ -334,7 +339,7 @@
             }
 
             .site-header__bar {
-                align-items: flex-start;
+                align-items: stretch;
             }
 
             .brand__mark {
@@ -345,8 +350,12 @@
                 position: relative;
                 display: flex;
                 justify-content: flex-end;
-                margin-top: 0;
+                margin-top: 14px;
                 z-index: 210;
+            }
+
+            .primary-nav {
+                justify-content: flex-end;
             }
 
             .primary-nav__toggle {
@@ -1121,12 +1130,12 @@
                 <div class="site-header__bar">
                     <div class="brand" aria-label="Site header">
                         <div
-                            class="brand__mark @if (! $hasUploadedLogo) brand__mark--placeholder @elseif ($headerLogoDims) brand__mark--has-scale @endif"
+                            class="brand__mark @if (! $hasUploadedLogo) brand__mark--placeholder @elseif ($headerLogoDims) brand__mark--has-scale @elseif ($headerLogoSizePercent !== 100) brand__mark--svg-scale @endif"
                             title="{{ $hasUploadedLogo ? 'Logo' : 'No logo uploaded' }}"
                             @if ($headerLogoDims)
-                                style="--logo-base-w: {{ $headerLogoDims['width'] }}px; --logo-scale: {{ $headerLogoScale }};"
+                                style="--logo-base-w: {{ $headerLogoDims['width'] }}px; --logo-base-h: {{ $headerLogoDims['height'] }}px; --logo-scale: {{ $headerLogoScale }};"
                             @elseif ($hasUploadedLogo && $headerLogoSizePercent !== 100)
-                                style="transform: scale({{ $headerLogoScale }});"
+                                style="--logo-scale: {{ $headerLogoScale }};"
                             @endif
                         >
                             @if ($hasUploadedLogo)

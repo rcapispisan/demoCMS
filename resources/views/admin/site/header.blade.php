@@ -68,7 +68,7 @@
                     value="{{ $logoSizePercent }}"
                     style="width:100px; margin:0;"
                 >
-                <span class="muted">100 = actual size, 50 = half, 200 = double</span>
+                <span class="muted">100 = actual size, 50 = half, 200 = double (proportional — nothing cropped)</span>
             </div>
             @error('header_logo_size_percent')
                 <p style="color:#b91c1c;">{{ $message }}</p>
