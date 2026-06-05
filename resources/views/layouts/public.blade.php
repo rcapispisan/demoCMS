@@ -155,15 +155,17 @@
             width: 100%;
             max-width: none;
             margin: 0;
-            padding: 16px 18px 14px;
+            padding: 24px 24px 18px 32px;
             text-align: left;
         }
 
         .site-header__bar {
             display: flex;
-            flex-direction: column;
-            align-items: stretch;
-            gap: 0;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px 24px;
             width: 100%;
             max-width: none;
             margin: 0;
@@ -175,10 +177,9 @@
             align-items: center;
             gap: 12px;
             width: auto;
-            flex: 0 0 auto;
+            flex: 0 1 auto;
             min-width: 0;
             margin: 0;
-            align-self: flex-start;
         }
 
         .brand__mark {
@@ -247,19 +248,20 @@
         }
 
         .site-header__nav {
-            margin-top: 22px;
-            width: 100%;
-            flex: 0 0 auto;
+            margin-top: 0;
+            width: auto;
+            flex: 1 1 auto;
             min-width: 0;
             display: flex;
-            justify-content: center;
+            justify-content: flex-end;
+            align-items: center;
         }
 
         .primary-nav {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px 18px;
-            justify-content: center;
+            gap: 8px 14px;
+            justify-content: flex-end;
             font-size: 14px;
             letter-spacing: 0.02em;
         }
@@ -336,10 +338,14 @@
 
             .site-header__inner {
                 overflow: visible;
+                padding: 20px 18px 16px 24px;
             }
 
             .site-header__bar {
-                align-items: stretch;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                align-items: center;
+                justify-content: space-between;
             }
 
             .brand__mark {
@@ -350,7 +356,10 @@
                 position: relative;
                 display: flex;
                 justify-content: flex-end;
-                margin-top: 14px;
+                align-items: center;
+                margin-top: 0;
+                flex: 0 0 auto;
+                width: auto;
                 z-index: 210;
             }
 
