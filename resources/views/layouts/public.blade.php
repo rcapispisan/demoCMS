@@ -160,15 +160,17 @@
         }
 
         .site-header__bar {
+            position: relative;
             display: flex;
             flex-direction: row;
             flex-wrap: nowrap;
             align-items: center;
-            justify-content: space-between;
+            justify-content: flex-start;
             gap: 16px 24px;
             width: 100%;
             max-width: none;
             margin: 0;
+            min-height: 48px;
         }
 
         .brand {
@@ -177,9 +179,11 @@
             align-items: center;
             gap: 12px;
             width: auto;
-            flex: 0 1 auto;
+            flex: 0 0 auto;
             min-width: 0;
             margin: 0;
+            position: relative;
+            z-index: 2;
         }
 
         .brand__mark {
@@ -249,19 +253,30 @@
 
         .site-header__nav {
             margin-top: 0;
-            width: auto;
-            flex: 1 1 auto;
-            min-width: 0;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: max-content;
+            max-width: min(920px, calc(100vw - 320px));
+            flex: none;
             display: flex;
-            justify-content: flex-end;
+            justify-content: center;
             align-items: center;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .site-header__nav .primary-nav,
+        .site-header__nav .primary-nav__toggle {
+            pointer-events: auto;
         }
 
         .primary-nav {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px 14px;
-            justify-content: flex-end;
+            gap: 8px 18px;
+            justify-content: center;
             font-size: 14px;
             letter-spacing: 0.02em;
         }
@@ -346,6 +361,7 @@
                 flex-wrap: nowrap;
                 align-items: center;
                 justify-content: space-between;
+                min-height: 0;
             }
 
             .brand__mark {
@@ -354,12 +370,18 @@
 
             .site-header__nav {
                 position: relative;
+                left: auto;
+                top: auto;
+                transform: none;
                 display: flex;
                 justify-content: flex-end;
                 align-items: center;
                 margin-top: 0;
+                margin-left: auto;
                 flex: 0 0 auto;
                 width: auto;
+                max-width: none;
+                pointer-events: auto;
                 z-index: 210;
             }
 
