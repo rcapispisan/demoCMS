@@ -1,7 +1,11 @@
+@php
+    $logoSizePercent = old('header_logo_size_percent', $settings->headerLogoSizePercent());
+    $logoDims = $settings->header_logo_path ? $settings->headerLogoDimensions() : null;
+@endphp
 <x-admin-layout title="Site header">
     <div class="card">
         <h2>Header</h2>
-        <p class="muted">Upload a logo to show centered on the public header. If no logo is set, visitors see a small “No logo” placeholder.</p>
+        <p class="muted">Upload a logo for the public header (left-aligned, above the menu). Adjust display size with the percentage control — the file itself is not modified.</p>
 
         <form method="post" action="{{ route('admin.site.header.update') }}" enctype="multipart/form-data">
             @csrf
@@ -23,12 +27,25 @@
 
             <label>Logo image</label>
             @if ($settings->header_logo_path)
-                <p class="muted" style="margin:0 0 6px;">Current: <a href="{{ $settings->headerLogoPublicUrl() }}" target="_blank" rel="noopener">view file</a></p>
-                <div style="margin-bottom:10px; max-width:280px;">
+                <p class="muted" style="margin:0 0 6px;">
+                    Current:
+                    <a href="{{ $settings->headerLogoPublicUrl() }}" target="_blank" rel="noopener">open file</a>
+                    @if ($logoDims)
+                        — file size <strong>{{ $logoDims['width'] }}×{{ $logoDims['height'] }} px</strong>
+                    @endif
+                </p>
+                <div id="header-logo-preview-wrap" style="margin-bottom:10px; padding:12px; background:#0c131d; border:1px solid #ddd; display:inline-block; max-width:100%;">
                     <img
+                        id="header-logo-preview"
                         src="{{ $settings->headerLogoPublicUrl() }}"
                         alt=""
-                        style="display:block; width:100%; max-width:100%; height:auto; object-fit:contain; border:1px solid #ddd;"
+                        @if ($logoDims)
+                            data-base-width="{{ $logoDims['width'] }}"
+                            data-base-height="{{ $logoDims['height'] }}"
+                            width="{{ (int) round($logoDims['width'] * $logoSizePercent / 100) }}"
+                            height="{{ (int) round($logoDims['height'] * $logoSizePercent / 100) }}"
+                        @endif
+                        style="display:block; width:auto; height:auto; max-width:100%; border:0;"
                     >
                 </div>
                 <label>
@@ -39,7 +56,50 @@
             <input type="file" name="header_logo" accept="image/*,.svg">
             <p class="muted" style="margin-top:4px;">Upload replaces the previous header logo (if any).</p>
 
+            <label for="header_logo_size_percent" style="margin-top:14px;">Display size (% of file pixels)</label>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; max-width:420px;">
+                <input
+                    type="number"
+                    id="header_logo_size_percent"
+                    name="header_logo_size_percent"
+                    min="25"
+                    max="400"
+                    step="1"
+                    value="{{ $logoSizePercent }}"
+                    style="width:100px; margin:0;"
+                >
+                <span class="muted">100 = actual size, 50 = half, 200 = double</span>
+            </div>
+            @error('header_logo_size_percent')
+                <p style="color:#b91c1c;">{{ $message }}</p>
+            @enderror
+
             <p style="margin-top:18px;"><button type="submit">Save header</button></p>
         </form>
     </div>
+
+    @if ($settings->header_logo_path && $logoDims)
+        <script>
+            (function () {
+                const input = document.getElementById('header_logo_size_percent');
+                const img = document.getElementById('header-logo-preview');
+                if (!input || !img) return;
+                const baseW = parseInt(img.getAttribute('data-base-width') || '0', 10);
+                const baseH = parseInt(img.getAttribute('data-base-height') || '0', 10);
+                function updatePreview() {
+                    let pct = parseInt(input.value || '100', 10);
+                    if (isNaN(pct)) pct = 100;
+                    pct = Math.max(25, Math.min(400, pct));
+                    if (baseW > 0) {
+                        img.width = Math.max(1, Math.round(baseW * pct / 100));
+                    }
+                    if (baseH > 0) {
+                        img.height = Math.max(1, Math.round(baseH * pct / 100));
+                    }
+                }
+                input.addEventListener('input', updatePreview);
+                input.addEventListener('change', updatePreview);
+            })();
+        </script>
+    @endif
 </x-admin-layout>

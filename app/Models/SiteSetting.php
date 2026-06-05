@@ -68,4 +68,41 @@ class SiteSetting extends Model
 
         return \Illuminate\Support\Facades\Storage::disk('public')->url($path);
     }
+
+    public function headerLogoSizePercent(): int
+    {
+        $n = (int) ($this->header_logo_size_percent ?? 100);
+
+        return max(25, min(400, $n > 0 ? $n : 100));
+    }
+
+    /** @return array{width: int, height: int}|null */
+    public function headerLogoDimensions(): ?array
+    {
+        $path = $this->header_logo_path;
+        if (! $path) {
+            return null;
+        }
+
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+        if (! $disk->exists($path)) {
+            return null;
+        }
+
+        $fullPath = $disk->path($path);
+        $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION));
+        if ($ext === 'svg') {
+            return null;
+        }
+
+        $size = @getimagesize($fullPath);
+        if ($size === false) {
+            return null;
+        }
+
+        return [
+            'width' => (int) $size[0],
+            'height' => (int) $size[1],
+        ];
+    }
 }

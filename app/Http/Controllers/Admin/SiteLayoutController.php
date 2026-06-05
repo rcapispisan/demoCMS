@@ -33,6 +33,7 @@ class SiteLayoutController extends Controller
             'header_brand_subtitle' => ['nullable', 'string', 'max:500'],
             'header_logo' => ['nullable', 'file', 'max:4096', 'mimes:jpg,jpeg,png,gif,webp,svg'],
             'remove_header_logo' => ['nullable', 'boolean'],
+            'header_logo_size_percent' => ['nullable', 'integer', 'min:25', 'max:400'],
         ];
 
         $data = $request->validate($rules);
@@ -77,6 +78,10 @@ class SiteLayoutController extends Controller
             }
 
             $settings->header_logo_path = $relativePath;
+        }
+
+        if (Schema::hasColumn('site_settings', 'header_logo_size_percent')) {
+            $settings->header_logo_size_percent = max(25, min(400, (int) ($data['header_logo_size_percent'] ?? $settings->header_logo_size_percent ?? 100)));
         }
 
         $settings->save();

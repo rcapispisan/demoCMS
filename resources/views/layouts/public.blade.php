@@ -151,8 +151,9 @@
         .site-header__inner {
             position: relative;
             z-index: 2;
-            max-width: 1120px;
-            margin: 0 auto;
+            width: 100%;
+            max-width: none;
+            margin: 0;
             padding: 16px 18px 14px;
             text-align: left;
         }
@@ -163,7 +164,8 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px 20px;
-            max-width: var(--content-max);
+            width: 100%;
+            max-width: none;
             margin: 0;
         }
 
@@ -176,27 +178,45 @@
             flex: 0 1 auto;
             min-width: 0;
             margin: 0;
+            margin-right: auto;
         }
 
         .brand__mark {
             margin: 0;
             width: auto;
-            max-width: min(300px, 52vw);
+            max-width: none;
             display: block;
             background: transparent;
             box-shadow: none;
             overflow: hidden;
             line-height: 0;
+            transform-origin: left center;
         }
 
         .brand__mark svg { width: 36px; height: 36px; color: #0b1f3d; }
-        .brand__logo {
-            width: 100%;
+        .site-header .brand__logo {
+            width: auto;
             height: auto;
-            object-fit: contain;
+            max-width: none;
+            max-height: none;
             border-radius: 0;
             display: block;
             vertical-align: top;
+            object-fit: none;
+        }
+
+        .brand__mark--has-scale .brand__logo {
+            width: calc(var(--logo-base-w, 1px) * var(--logo-scale, 1));
+            height: auto;
+        }
+
+        @media (max-width: 768px) {
+            .site-header .brand__logo,
+            .brand__mark--has-scale .brand__logo {
+                max-width: min(100%, calc(var(--logo-base-w, 9999px) * var(--logo-scale, 1)));
+                width: auto;
+                height: auto;
+            }
         }
 
         .brand__mark--placeholder {
@@ -318,7 +338,7 @@
             }
 
             .brand__mark {
-                max-width: min(220px, 56vw);
+                max-width: none;
             }
 
             .site-header__nav {
@@ -1094,15 +1114,31 @@
                 @php
                     $hasUploadedLogo = (bool) ($siteSettings->header_logo_path ?? null);
                     $activeNavSlug = $currentNavSlug ?? null;
+                    $headerLogoSizePercent = $hasUploadedLogo ? $siteSettings->headerLogoSizePercent() : 100;
+                    $headerLogoDims = $hasUploadedLogo ? $siteSettings->headerLogoDimensions() : null;
+                    $headerLogoScale = $headerLogoSizePercent / 100;
                 @endphp
                 <div class="site-header__bar">
                     <div class="brand" aria-label="Site header">
                         <div
-                            class="brand__mark @if (! $hasUploadedLogo) brand__mark--placeholder @endif"
+                            class="brand__mark @if (! $hasUploadedLogo) brand__mark--placeholder @elseif ($headerLogoDims) brand__mark--has-scale @endif"
                             title="{{ $hasUploadedLogo ? 'Logo' : 'No logo uploaded' }}"
+                            @if ($headerLogoDims)
+                                style="--logo-base-w: {{ $headerLogoDims['width'] }}px; --logo-scale: {{ $headerLogoScale }};"
+                            @elseif ($hasUploadedLogo && $headerLogoSizePercent !== 100)
+                                style="transform: scale({{ $headerLogoScale }});"
+                            @endif
                         >
                             @if ($hasUploadedLogo)
-                                <img class="brand__logo" src="{{ $siteSettings->headerLogoPublicUrl() }}" alt="Site logo">
+                                <img
+                                    class="brand__logo"
+                                    src="{{ $siteSettings->headerLogoPublicUrl() }}"
+                                    alt="Site logo"
+                                    @if ($headerLogoDims)
+                                        width="{{ (int) round($headerLogoDims['width'] * $headerLogoScale) }}"
+                                        height="{{ (int) round($headerLogoDims['height'] * $headerLogoScale) }}"
+                                    @endif
+                                >
                             @else
                                 <span class="brand__logo-placeholder">No logo</span>
                             @endif
