@@ -222,10 +222,28 @@
         }
 
         @media (max-width: 768px) {
-            .brand__mark--has-scale .brand__logo {
-                max-width: 100%;
+            .brand__mark {
+                max-width: 33vw;
                 width: auto;
+            }
+
+            .site-header .brand__logo {
+                max-width: 100%;
+                width: 100%;
                 height: auto;
+            }
+
+            .brand__mark--has-scale .brand__logo {
+                width: 100% !important;
+                height: auto !important;
+                max-width: 100%;
+            }
+
+            .brand__mark--svg-scale .brand__logo {
+                transform: none;
+                width: 100%;
+                height: auto;
+                max-width: 100%;
             }
         }
 
@@ -362,10 +380,6 @@
                 align-items: center;
                 justify-content: space-between;
                 min-height: 0;
-            }
-
-            .brand__mark {
-                max-width: none;
             }
 
             .site-header__nav {
