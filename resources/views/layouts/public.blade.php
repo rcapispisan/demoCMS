@@ -157,6 +157,7 @@
             margin: 0;
             padding: 24px 24px 18px 32px;
             text-align: left;
+            box-sizing: border-box;
         }
 
         .site-header__bar {
@@ -168,9 +169,10 @@
             justify-content: flex-start;
             gap: 16px 24px;
             width: 100%;
-            max-width: none;
+            max-width: 100%;
             margin: 0;
             min-height: 48px;
+            box-sizing: border-box;
         }
 
         .brand {
@@ -365,13 +367,14 @@
 
         @media (max-width: 768px) {
             .site-header {
-                overflow: visible;
+                overflow-x: clip;
+                overflow-y: visible;
                 z-index: 200;
             }
 
             .site-header__inner {
                 overflow: visible;
-                padding: 20px 18px 16px 24px;
+                padding: 16px;
             }
 
             .site-header__bar {
@@ -379,19 +382,34 @@
                 flex-wrap: nowrap;
                 align-items: center;
                 justify-content: space-between;
+                gap: 12px;
                 min-height: 0;
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .brand {
+                flex: 1 1 auto;
+                min-width: 0;
+                max-width: calc(100% - 52px);
+            }
+
+            .brand__mark {
+                max-width: min(33vw, 100%);
+                width: auto;
             }
 
             .site-header__nav {
                 position: relative;
                 left: auto;
                 top: auto;
+                right: auto;
                 transform: none;
                 display: flex;
                 justify-content: flex-end;
                 align-items: center;
                 margin-top: 0;
-                margin-left: auto;
+                margin-left: 0;
                 flex: 0 0 auto;
                 width: auto;
                 max-width: none;
