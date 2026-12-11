@@ -7,7 +7,7 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
-## FajardoLaw CMS (Laravel + MySQL)
+## demo CMS (Laravel + MySQL)
 
 This is a small CMS-style Laravel app:
 
